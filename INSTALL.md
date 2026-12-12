@@ -54,10 +54,11 @@ chmod +x install.sh
 |---|---|
 | 1 | Creates `~/.local/share/color-schemes`, `~/.config/gtk-3.0`, `~/.config/gtk-4.0`, `~/.local/share/konsole`, `~/.local/share/plasma/desktoptheme` if missing |
 | 2 | Copies `SpaceNeonPlasmaMinimal.colors`, `gtk.css` (x2), the Konsole scheme, Aurorae window decoration, and the Plasma theme metadata into those folders |
-| 3 | Runs `kwriteconfig6`/`kwriteconfig5` to set the KDE color scheme to `SpaceNeonPlasmaMinimal` and the Aurorae window decoration to `SpaceNeonPlasmaMinimal` |
-| 4 | Reloads KWin via `qdbus6`/`qdbus` so window borders update without a logout |
+| 3 | Installs `JetBrainsMono Nerd Font Mono` into `~/.local/share/fonts` if it is missing, adds a Fontconfig alias for `sans-serif`/`serif`/`monospace`, and sets the KDE, GTK, and GSettings font keys (including `toolBarFont`, `menuFont`, `smallFont`, `smallestReadableFont`, and active/inactive window-title fonts) |
+| 4 | Runs `kwriteconfig6`/`kwriteconfig5` to set the KDE color scheme to `SpaceNeonPlasmaMinimal` and the Aurorae window decoration to `SpaceNeonPlasmaMinimal` |
+| 5 | Reloads KWin and refreshes Plasma via `qdbus6`/`qdbus` so borders and fonts update without a logout |
 
-Nothing is installed system-wide — everything lands in your `$HOME`, so no `sudo` is required.
+Nothing is installed system-wide — everything lands in your `$HOME`, so no `sudo` is required. If you also want the font on the SDDM login screen or for other users, copy `~/.local/share/fonts/JetBrainsMonoNerdFontMono` to `/usr/local/share/fonts/` and run `sudo fc-cache -f`.
 
 ---
 
@@ -90,6 +91,11 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
 
 - **GTK apps still look default**
   Confirm `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css` exist and aren't being overridden by a GTK theme (e.g. Breeze-GTK) that sets its own rules with higher specificity. You may need to also set the GTK theme itself to something minimal in System Settings → **Appearance → Application Style → GNOME/GTK Application Style**.
+
+- **Some menus, title bars, or widgets still use the default font**
+  Confirm the font is actually registered: `fc-list | grep -i "JetBrainsMono Nerd Font Mono"`. If it prints nothing, re-run `./deploy.sh` (or copy the font folder to `~/.local/share/fonts` and run `fc-cache -f`). Then restart the Plasma shell and any already-open apps:
+  `systemctl --user restart plasma-plasmashell.service`
+  GUI apps only pick up a new font on launch, so log out and back in if a specific app still shows the old font.
 
 - **Konsole scheme not showing up in the list**
   Konsole reads schemes on startup — fully quit and relaunch Konsole (not just open a new tab/window).

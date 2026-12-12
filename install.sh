@@ -33,6 +33,67 @@ REPO_OWNER="${SPACE_NEON_REPO_OWNER:-heli-toon}"
 REPO_NAME="${SPACE_NEON_REPO_NAME:-space-neon-plasma}"
 REPO_BRANCH="${SPACE_NEON_REPO_BRANCH:-master}"
 
+# Font setup — the theme's fonts only work when the family is actually installed.
+FONT_FAMILY="JetBrainsMono Nerd Font Mono"
+FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
+FONT_DIR="$HOME/.local/share/fonts/JetBrainsMonoNerdFontMono"
+FONTCONF_DIR="$HOME/.config/fontconfig/conf.d"
+
+install_font() {
+    if fc-list 2>/dev/null | grep -qi "JetBrainsMono Nerd Font Mono"; then
+        return 0
+    fi
+    echo -e "${GREEN}[+] Installing $FONT_FAMILY...${NC}"
+    if ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+        echo -e "${ORANGE}[!] curl and unzip are required to install the font; skipping.${NC}"
+        return 0
+    fi
+    mkdir -p "$FONT_DIR"
+    local tmp_zip
+    tmp_zip="$(mktemp)"
+    if curl -fsSL "$FONT_URL" -o "$tmp_zip"; then
+        unzip -o -j "$tmp_zip" 'JetBrainsMonoNerdFontMono-*.ttf' -d "$FONT_DIR" >/dev/null 2>&1 || true
+        chmod 644 "$FONT_DIR"/*.ttf 2>/dev/null || true
+        fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+    else
+        echo -e "${ORANGE}[!] Could not download the font; UI text will keep its fallback font.${NC}"
+    fi
+    rm -f "$tmp_zip"
+}
+
+configure_fonts() {
+    mkdir -p "$FONTCONF_DIR"
+    cat > "$FONTCONF_DIR/99-space-neon-fonts.conf" <<'FONTCONF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <alias><family>sans-serif</family><prefer><family>JetBrainsMono Nerd Font Mono</family></prefer></alias>
+  <alias><family>serif</family><prefer><family>JetBrainsMono Nerd Font Mono</family></prefer></alias>
+  <alias><family>monospace</family><prefer><family>JetBrainsMono Nerd Font Mono</family></prefer></alias>
+</fontconfig>
+FONTCONF
+    fc-cache -f >/dev/null 2>&1 || true
+
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface font-name "$FONT_FAMILY,  10" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface document-font-name "$FONT_FAMILY,  10" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface monospace-font-name "$FONT_FAMILY 10" 2>/dev/null || true
+    fi
+
+    # Keep GTK apps in sync, but only touch GTK config inside a Plasma session.
+    if [ "${_IS_KDE:-false}" = true ]; then
+        local gtk_settings
+        for gtk_settings in "$GTK3_DIR/settings.ini" "$GTK4_DIR/settings.ini"; do
+            [ -f "$gtk_settings" ] || continue
+            if grep -q '^gtk-font-name=' "$gtk_settings"; then
+                sed -i "s|^gtk-font-name=.*|gtk-font-name=$FONT_FAMILY,  10|" "$gtk_settings" || true
+            else
+                printf '\ngtk-font-name=%s,  10\n' "$FONT_FAMILY" >> "$gtk_settings"
+            fi
+        done
+    fi
+}
+
 # Create directories if they don't exist
 mkdir -p "$COLOR_DIR" "$GTK3_DIR" "$GTK4_DIR" "$KONSOLE_DIR" "$PLASMA_THEME_DIR" "$PLASMA_LOOKANDFEEL_DIR" "$WALLPAPER_DIR" "$SDDM_THEME_DIR" "$ICON_DIR" "$SCALABLE_ICON_DIR" "$ROFI_DIR" "$BIN_DIR" "$APPLICATIONS_DIR"
 
@@ -104,6 +165,11 @@ else
     echo -e "${ORANGE}    Your Xfce/Cinnamon GTK theme is untouched.${NC}"
     echo -e "${ORANGE}    Re-run with --force-gtk to override this guard.${NC}"
 fi
+
+# Install the theme font and sync it to Fontconfig/GTK
+install_font
+configure_fonts
+
 [ -f "$SCRIPT_DIR/konsole/SpaceNeonPlasmaMinimal.colorscheme" ] && cp -f "$SCRIPT_DIR/konsole/SpaceNeonPlasmaMinimal.colorscheme" "$KONSOLE_DIR/"
 [ -d "$SCRIPT_DIR/plasma/desktoptheme/SpaceNeonPlasmaMinimal" ] && cp -rf "$SCRIPT_DIR/plasma/desktoptheme/SpaceNeonPlasmaMinimal" "$PLASMA_THEME_DIR/"
 [ -d "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonPlasmaMinimal" ] && cp -rf "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonPlasmaMinimal" "$PLASMA_LOOKANDFEEL_DIR/"
@@ -179,10 +245,14 @@ if command -v kwriteconfig6 &> /dev/null; then
     kwriteconfig6 --file kdeglobals --group General --key font "$FONT_VALUE"
     kwriteconfig6 --file kdeglobals --group General --key fixed "$FONT_VALUE"
     kwriteconfig6 --file kdeglobals --group General --key menuFont "$FONT_VALUE"
+    kwriteconfig6 --file kdeglobals --group General --key toolBarFont "$FONT_TOOLBAR"
     kwriteconfig6 --file kdeglobals --group General --key toolbarFont "$FONT_TOOLBAR"
     kwriteconfig6 --file kdeglobals --group General --key activeFont "$FONT_VALUE"
+    kwriteconfig6 --file kdeglobals --group General --key smallFont "$FONT_SMALL"
     kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "$FONT_SMALL"
+    kwriteconfig6 --file kdeglobals --group General --key desktopFont "$FONT_VALUE"
     kwriteconfig6 --file kdeglobals --group WM --key activeFont "$FONT_VALUE"
+    kwriteconfig6 --file kdeglobals --group WM --key inactiveFont "$FONT_VALUE"
     kwriteconfig6 --file ksplashrc --group KSplash --key Theme "SpaceNeonSplash"
     kwriteconfig6 --file ksplashrc --group KSplash --key Engine "KSplashQML"
 elif command -v kwriteconfig5 &> /dev/null; then
@@ -192,10 +262,14 @@ elif command -v kwriteconfig5 &> /dev/null; then
     kwriteconfig5 --file kdeglobals --group General --key font "$FONT_VALUE"
     kwriteconfig5 --file kdeglobals --group General --key fixed "$FONT_VALUE"
     kwriteconfig5 --file kdeglobals --group General --key menuFont "$FONT_VALUE"
+    kwriteconfig5 --file kdeglobals --group General --key toolBarFont "$FONT_TOOLBAR"
     kwriteconfig5 --file kdeglobals --group General --key toolbarFont "$FONT_TOOLBAR"
     kwriteconfig5 --file kdeglobals --group General --key activeFont "$FONT_VALUE"
+    kwriteconfig5 --file kdeglobals --group General --key smallFont "$FONT_SMALL"
     kwriteconfig5 --file kdeglobals --group General --key smallestReadableFont "$FONT_SMALL"
+    kwriteconfig5 --file kdeglobals --group General --key desktopFont "$FONT_VALUE"
     kwriteconfig5 --file kdeglobals --group WM --key activeFont "$FONT_VALUE"
+    kwriteconfig5 --file kdeglobals --group WM --key inactiveFont "$FONT_VALUE"
     kwriteconfig5 --file ksplashrc --group KSplash --key Theme "SpaceNeonSplash"
     kwriteconfig5 --file ksplashrc --group KSplash --key Engine "KSplashQML"
 else
@@ -234,6 +308,13 @@ if command -v qdbus6 &> /dev/null; then
     qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
 elif command -v qdbus &> /dev/null; then
     qdbus org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
+fi
+
+# Refresh Plasma so it re-reads the font configuration
+if command -v qdbus6 &> /dev/null; then
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.refreshCurrentShell 2>/dev/null || true
+elif command -v qdbus &> /dev/null; then
+    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.refreshCurrentShell 2>/dev/null || true
 fi
 
 echo -e "${ORANGE}========================================${NC}"
