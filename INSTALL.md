@@ -1,4 +1,4 @@
-# Installing Space Neon Minimal
+# Installing Space Neon Plasma Minimal
 
 Two ways to install: **remote** (from GitHub, one line) or **local** (you already have the folder). Both end with the same result.
 
@@ -67,13 +67,13 @@ Nothing is installed system-wide — everything lands in your `$HOME`, so no `su
 The script sets the **color scheme** automatically, but a few pieces are opt-in through the GUI:
 
 1. **Confirm the color scheme:**
-   System Settings → **Appearance → Colors** → select **Space Neon Minimal**. (Should already be selected after the script runs — this is just to verify.)
+   System Settings → **Appearance → Colors** → select **Space Neon Plasma Minimal**. (Should already be selected after the script runs — this is just to verify.)
 
 2. **Pick up the GTK CSS:**
    Restart GTK apps (Firefox, GIMP, file managers, etc.). GTK apps read `gtk.css` on launch, not live.
 
 3. **Enable the Konsole theme:**
-   Konsole → **Settings → Edit Current Profile → Appearance** → select **Space Neon Minimal** as the color scheme.
+   Konsole → **Settings → Edit Current Profile → Appearance** → select **Space Neon Plasma Minimal** as the color scheme.
 
 4. **Go ultra-minimal (optional):**
    - Right-click the Plasma panel → **Enter Edit Mode** → set panel to **Auto-Hide**, remove default widgets you don't need.

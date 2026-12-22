@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Space Neon Minimal - Local Deploy Script
+# Space Neon Plasma Minimal - Local Deploy Script
 # Use this when you already have the repo cloned/copied locally and just
 # want to (re)apply the theme without going through GitHub at all.
 

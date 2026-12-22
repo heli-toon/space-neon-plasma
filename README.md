@@ -1,4 +1,4 @@
-# Space Neon Minimal — KDE Plasma Theme
+# Space Neon Plasma Minimal — KDE Plasma Theme
 
 An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performance and aesthetic clarity. Deep space blacks (`#0A0A0B`), grayscale hierarchy, and vibrant neon orange (`#FF6B00`) accents.
 
@@ -38,9 +38,9 @@ chmod +x install.sh
 
 ## After Installing
 
-1. Open **System Settings → Appearance → Colors** and select **Space Neon Minimal**.
+1. Open **System Settings → Appearance → Colors** and select **Space Neon Plasma Minimal**.
 2. Restart GTK apps (Firefox, GIMP, etc.) to pick up the new `gtk.css`.
-3. In Konsole, go to **Settings → Edit Current Profile → Appearance** and select **Space Neon Minimal**.
+3. In Konsole, go to **Settings → Edit Current Profile → Appearance** and select **Space Neon Plasma Minimal**.
 4. Install **Yet Another Monochrome Icon Set (YAMIS)** from **System Settings → Icons → Get New…**, then re-run the deployer. It selects the actual icon-theme key: `YAMIS`.
 5. **JetBrainsMono Nerd Font Mono** is installed automatically into `~/.local/share/fonts` and wired into Plasma, GTK, and Fontconfig. For the SDDM login screen or other users, also install it system-wide: `sudo cp -r ~/.local/share/fonts/JetBrainsMonoNerdFontMono /usr/local/share/fonts/ && sudo fc-cache -f`.
 6. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
@@ -86,7 +86,7 @@ space-neon-plasma/
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Space Neon Minimal KDE theme"
+git commit -m "Initial commit: Space Neon Plasma Minimal KDE theme"
 git branch -M master
 git remote add origin https://github.com/heli-toon/space-neon-plasma.git
 git push -u origin master

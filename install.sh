@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Space Neon Minimal - Automated KDE Plasma Installer
+# Space Neon Plasma Minimal - Automated KDE Plasma Installer
 
 set -e
 
@@ -9,7 +9,7 @@ ORANGE='\033[0;33m'
 NC='\033[0m' # No Color
 
 echo -e "${ORANGE}========================================${NC}"
-echo -e "${ORANGE} Installing Space Neon Minimal Theme... ${NC}"
+echo -e "${ORANGE} Installing Space Neon Plasma Minimal Theme... ${NC}"
 echo -e "${ORANGE}========================================${NC}"
 
 # Define target directories
@@ -321,4 +321,4 @@ echo -e "${ORANGE}========================================${NC}"
 echo -e "${GREEN} Success! SpaceNeonPlasmaMinimal installed and applied. ${NC}"
 echo -e "${ORANGE}========================================${NC}"
 echo "Note: some apps (GTK, Konsole profile selection) may need a restart to pick up the new theme.
-To use the SDDM theme, go to System Settings > Startup and Shutdown > Login Screen (SDDM) and select 'Space Neutron SDDM'. If the theme does not appear, you may need to copy it to /usr/share/sddm/themes (requires root)."
+To use the SDDM theme, go to System Settings > Startup and Shutdown > Login Screen (SDDM) and select 'Space Neon Plasma Minimal'. If the theme does not appear, you may need to copy it to /usr/share/sddm/themes (requires root)."
