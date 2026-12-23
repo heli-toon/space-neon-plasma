@@ -1,9 +1,13 @@
-[Desktop Entry]
+[SddmGreeterTheme]
 Name=Space Neon Plasma Minimal
-Comment=Space Neon Plasma Minimal theme for SDDM login screen
-X-KDE-PluginInfo-Author=Muhaimin
-X-KDE-PluginInfo-Name=SpaceNeonPlasmaMinimal
-X-KDE-PluginInfo-Version=1.0
-X-KDE-PluginInfo-License=GPLv3
-Type=Service
-X-Plasma-Provides=plasma-sddmtheme
+Description=Minimal deep-space SDDM theme with a single neon orange accent
+Author=Muhaimin
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=SpaceNeonPlasmaMinimal
+Theme-API=2.0
+QtVersion=5
+Screenshot=preview.jpg

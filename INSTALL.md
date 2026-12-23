@@ -57,8 +57,9 @@ chmod +x install.sh
 | 3 | Installs `JetBrainsMono Nerd Font Mono` into `~/.local/share/fonts` if it is missing, adds a Fontconfig alias for `sans-serif`/`serif`/`monospace`, and sets the KDE, GTK, and GSettings font keys (including `toolBarFont`, `menuFont`, `smallFont`, `smallestReadableFont`, and active/inactive window-title fonts) |
 | 4 | Runs `kwriteconfig6`/`kwriteconfig5` to set the KDE color scheme to `SpaceNeonPlasmaMinimal` and the Aurorae window decoration to `SpaceNeonPlasmaMinimal` |
 | 5 | Reloads KWin and refreshes Plasma via `qdbus6`/`qdbus` so borders and fonts update without a logout |
+| 6 | Installs the Space Neon SDDM theme to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` using `sudo` when available, and copies the greeter font to `/usr/local/share/fonts/` |
 
-Nothing is installed system-wide — everything lands in your `$HOME`, so no `sudo` is required. If you also want the font on the SDDM login screen or for other users, copy `~/.local/share/fonts/JetBrainsMonoNerdFontMono` to `/usr/local/share/fonts/` and run `sudo fc-cache -f`.
+Everything else lands in your `$HOME`. The only system-wide writes are the SDDM login theme and its font; the script uses `sudo` when run from an interactive terminal. If `sudo` is unavailable, no system files are touched and the script prints the exact copy commands to run manually.
 
 ---
 
@@ -75,7 +76,10 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
 3. **Enable the Konsole theme:**
    Konsole → **Settings → Edit Current Profile → Appearance** → select **Space Neon Plasma Minimal** as the color scheme.
 
-4. **Go ultra-minimal (optional):**
+4. **Select the SDDM login screen:**
+   System Settings → **Startup and Shutdown → Login Screen (SDDM)** → select **Space Neon Plasma Minimal**. If it is not listed, confirm the theme folder exists at `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (SDDM does not read `~/.local/share/sddm/themes`).
+
+5. **Go ultra-minimal (optional):**
    - Right-click the Plasma panel → **Enter Edit Mode** → set panel to **Auto-Hide**, remove default widgets you don't need.
    - Use `Alt+Space` for KRunner instead of a full app menu, or install **Rofi** for a leaner launcher.
 
@@ -100,6 +104,19 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
 - **Konsole scheme not showing up in the list**
   Konsole reads schemes on startup — fully quit and relaunch Konsole (not just open a new tab/window).
 
+- **SDDM theme not showing up in Login Screen settings**
+  SDDM only reads themes from `/usr/share/sddm/themes/`. Install it system-wide:
+  ```bash
+  sudo mkdir -p /usr/share/sddm/themes
+  sudo cp -rf sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal /usr/share/sddm/themes/
+  ```
+  You can preview it without logging out with
+  `sddm-greeter --test-mode --theme /usr/share/sddm/themes/SpaceNeonPlasmaMinimal`
+  (or `sddm-greeter-qt6` on Qt 6 systems).
+
+- **Two different login-looking screens**
+  The boot greeter is **SDDM** (themed by this repo). The screen shown after idle, resume, or lid close is Plasma's **Screen Locking** (`kscreenlocker`) and uses its own theme. They are separate components — change the lock screen under System Settings → **Screen Locking** (and disable auto-lock there if you do not want a second password prompt).
+
 ## Uninstalling
 
 There's no uninstaller — remove the copied files manually if you want to revert:
@@ -110,6 +127,7 @@ rm ~/.local/share/konsole/SpaceNeonPlasmaMinimal.colorscheme
 rm -rf ~/.local/share/aurorae/themes/SpaceNeonPlasmaMinimal
 rm -rf ~/.local/share/plasma/desktoptheme/SpaceNeonPlasmaMinimal
 rm -rf ~/.local/share/plasma/look-and-feel/SpaceNeonPlasmaMinimal
+sudo rm -rf /usr/share/sddm/themes/SpaceNeonPlasmaMinimal
 ```
 
-Then reset your GTK CSS (`~/.config/gtk-3.0/gtk.css`, `~/.config/gtk-4.0/gtk.css`) and pick a different color scheme in System Settings.
+Then reset your GTK CSS (`~/.config/gtk-3.0/gtk.css`, `~/.config/gtk-4.0/gtk.css`) and pick a different color scheme and login-screen theme in System Settings.

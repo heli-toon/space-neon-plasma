@@ -18,6 +18,7 @@ An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performan
 - **Darker panel palette** — the panel and button surfaces sit below the window background for a more deliberate contrast.
 - **Multi-version support** — works on KDE Plasma 5 and Plasma 6.
 - **Matching Konsole theme** included for a consistent terminal look.
+- **Matching SDDM login screen** — self-contained Qt Quick greeter using the same orange-nebula wallpaper and orange accent.
 
 ## One-Line Quick Install
 
@@ -42,9 +43,10 @@ chmod +x install.sh
 2. Restart GTK apps (Firefox, GIMP, etc.) to pick up the new `gtk.css`.
 3. In Konsole, go to **Settings → Edit Current Profile → Appearance** and select **Space Neon Plasma Minimal**.
 4. Install **Yet Another Monochrome Icon Set (YAMIS)** from **System Settings → Icons → Get New…**, then re-run the deployer. It selects the actual icon-theme key: `YAMIS`.
-5. **JetBrainsMono Nerd Font Mono** is installed automatically into `~/.local/share/fonts` and wired into Plasma, GTK, and Fontconfig. For the SDDM login screen or other users, also install it system-wide: `sudo cp -r ~/.local/share/fonts/JetBrainsMonoNerdFontMono /usr/local/share/fonts/ && sudo fc-cache -f`.
-6. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
-7. Install `rofi` through your distro package manager, then use `space-neon-launcher` (or bind it to `Meta+Space` in **System Settings → Shortcuts → Custom Shortcuts**) for the minimal application launcher.
+5. **JetBrainsMono Nerd Font Mono** is installed automatically into `~/.local/share/fonts` and wired into Plasma, GTK, and Fontconfig. When the SDDM theme is installed with `sudo`, the font is also copied system-wide to `/usr/local/share/fonts/` so the greeter can use it.
+6. The **Space Neon SDDM login screen** is installed to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (the installer asks for `sudo` when available; otherwise it prints the manual copy command). Select **Space Neon Plasma Minimal** in **System Settings → Startup and Shutdown → Login Screen (SDDM)**. The boot greeter is SDDM; a lock screen after idle/suspend is Plasma's separate **Screen Locking** feature.
+7. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
+8. Install `rofi` through your distro package manager, then use `space-neon-launcher` (or bind it to `Meta+Space` in **System Settings → Shortcuts → Custom Shortcuts**) for the minimal application launcher.
 
 ## Included Components
 
@@ -57,6 +59,7 @@ chmod +x install.sh
 | Plasma desktop theme, squircle UI & tray icons | `plasma/desktoptheme/SpaceNeonPlasmaMinimal/` |
 | Global look-and-feel theme | `plasma/look-and-feel/SpaceNeonPlasmaMinimal/` |
 | Antigravity application icon | `icons/antigravity.svg` |
+| SDDM login theme | `sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/` |
 | 4K matching wallpaper | `wallpapers/space-neon-orange-nebula.jpg` |
 | Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher` |
 
@@ -77,8 +80,15 @@ space-neon-plasma/
 ├── plasma/
 │   ├── desktoptheme/SpaceNeonPlasmaMinimal/
 │   └── look-and-feel/SpaceNeonPlasmaMinimal/
-└── konsole/
-    └── SpaceNeonPlasmaMinimal.colorscheme
+├── konsole/
+│   └── SpaceNeonPlasmaMinimal.colorscheme
+└── sddm/
+    └── SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/
+        ├── Main.qml
+        ├── theme.conf
+        ├── metadata.desktop
+        ├── background.jpg
+        └── preview.jpg
 ```
 
 ## Publishing to GitHub

@@ -20,7 +20,8 @@ KONSOLE_DIR="$HOME/.local/share/konsole"
 PLASMA_THEME_DIR="$HOME/.local/share/plasma/desktoptheme"
 PLASMA_LOOKANDFEEL_DIR="$HOME/.local/share/plasma/look-and-feel"
 WALLPAPER_DIR="$HOME/.local/share/wallpapers/SpaceNeonPlasmaMinimal/contents/images"
-SDDM_THEME_DIR="$HOME/.local/share/sddm/themes"
+SDDM_THEME_NAME="SpaceNeonPlasmaMinimal"
+SDDM_SYSTEM_THEME_DIR="/usr/share/sddm/themes"
 ICON_DIR="$HOME/.local/share/icons"
 ROFI_DIR="$HOME/.config/rofi"
 BIN_DIR="$HOME/.local/bin"
@@ -94,8 +95,53 @@ FONTCONF
     fi
 }
 
+
+install_sddm_theme() {
+    local src="$SCRIPT_DIR/sddm/SpaceNeonSDDM/themes/$SDDM_THEME_NAME"
+    local dest_dir="$SDDM_SYSTEM_THEME_DIR"
+    local dest="$dest_dir/$SDDM_THEME_NAME"
+    local sudo_cmd=""
+    local font_dest="/usr/local/share/fonts/JetBrainsMonoNerdFontMono"
+
+    [ -d "$src" ] || return 0
+
+    if [ "$(id -u)" -eq 0 ] || [ -w "$dest_dir" ]; then
+        sudo_cmd=""
+    elif command -v sudo >/dev/null 2>&1 && [ -t 0 ]; then
+        echo -e "${ORANGE}[~] SDDM reads themes from $dest_dir, so installing the login theme needs sudo.${NC}"
+        if sudo -v; then
+            sudo_cmd="sudo"
+        else
+            echo -e "${ORANGE}[!] sudo authentication failed; skipping SDDM theme install.${NC}"
+            return 0
+        fi
+    else
+        echo -e "${ORANGE}[!] SDDM theme not installed (need root or an interactive sudo prompt).${NC}"
+        echo "    sudo mkdir -p $dest_dir && sudo rm -rf $dest && sudo cp -rf \"$src\" $dest_dir/"
+        return 0
+    fi
+
+    $sudo_cmd mkdir -p "$dest_dir"
+    $sudo_cmd rm -rf "$dest"
+    $sudo_cmd cp -rf "$src" "$dest_dir/"
+    echo -e "${GREEN}[+] Installed SDDM theme to $dest${NC}"
+
+    # The greeter runs as the sddm user, which may not see ~/.local/share/fonts.
+    if [ -d "$FONT_DIR" ]; then
+        if [ "$(id -u)" -eq 0 ] || [ -w "/usr/local/share/fonts" ] || [ -n "$sudo_cmd" ]; then
+            $sudo_cmd mkdir -p /usr/local/share/fonts
+            $sudo_cmd rm -rf "$font_dest"
+            $sudo_cmd cp -rf "$FONT_DIR" "$font_dest"
+            $sudo_cmd fc-cache -f >/dev/null 2>&1 || true
+            echo -e "${GREEN}[+] Installed $FONT_FAMILY system-wide for SDDM${NC}"
+        fi
+    fi
+
+    echo "    Select 'Space Neon Plasma Minimal' in System Settings > Startup and Shutdown > Login Screen (SDDM)."
+}
+
 # Create directories if they don't exist
-mkdir -p "$COLOR_DIR" "$GTK3_DIR" "$GTK4_DIR" "$KONSOLE_DIR" "$PLASMA_THEME_DIR" "$PLASMA_LOOKANDFEEL_DIR" "$WALLPAPER_DIR" "$SDDM_THEME_DIR" "$ICON_DIR" "$SCALABLE_ICON_DIR" "$ROFI_DIR" "$BIN_DIR" "$APPLICATIONS_DIR"
+mkdir -p "$COLOR_DIR" "$GTK3_DIR" "$GTK4_DIR" "$KONSOLE_DIR" "$PLASMA_THEME_DIR" "$PLASMA_LOOKANDFEEL_DIR" "$WALLPAPER_DIR" "$ICON_DIR" "$SCALABLE_ICON_DIR" "$ROFI_DIR" "$BIN_DIR" "$APPLICATIONS_DIR"
 
 # Get current script directory. If the script is being executed directly from a
 # raw GitHub URL, bootstrap the repo into a temp directory first so the theme
@@ -175,7 +221,7 @@ configure_fonts
 [ -d "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonPlasmaMinimal" ] && cp -rf "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonPlasmaMinimal" "$PLASMA_LOOKANDFEEL_DIR/"
 [ -d "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonSplash" ] && cp -rf "$SCRIPT_DIR/plasma/look-and-feel/SpaceNeonSplash" "$PLASMA_LOOKANDFEEL_DIR/"
 [ -f "$SCRIPT_DIR/wallpapers/space-neon-orange-nebula.jpg" ] && cp -f "$SCRIPT_DIR/wallpapers/space-neon-orange-nebula.jpg" "$WALLPAPER_DIR/"
-[ -d "$SCRIPT_DIR/sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal" ] && cp -rf "$SCRIPT_DIR/sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal" "$SDDM_THEME_DIR/"
+install_sddm_theme
 [ -d "$SCRIPT_DIR/aurorae/themes/SpaceNeonPlasmaMinimal" ] && mkdir -p "$HOME/.local/share/aurorae/themes" && cp -rf "$SCRIPT_DIR/aurorae/themes/SpaceNeonPlasmaMinimal" "$HOME/.local/share/aurorae/themes/"
 [ -f "$SCRIPT_DIR/rofi/config.rasi" ] && cp -f "$SCRIPT_DIR/rofi/config.rasi" "$ROFI_DIR/config.rasi"
 [ -f "$SCRIPT_DIR/rofi/space-neon-launcher" ] && install -m 755 "$SCRIPT_DIR/rofi/space-neon-launcher" "$BIN_DIR/space-neon-launcher"
@@ -321,4 +367,4 @@ echo -e "${ORANGE}========================================${NC}"
 echo -e "${GREEN} Success! SpaceNeonPlasmaMinimal installed and applied. ${NC}"
 echo -e "${ORANGE}========================================${NC}"
 echo "Note: some apps (GTK, Konsole profile selection) may need a restart to pick up the new theme.
-To use the SDDM theme, go to System Settings > Startup and Shutdown > Login Screen (SDDM) and select 'Space Neon Plasma Minimal'. If the theme does not appear, you may need to copy it to /usr/share/sddm/themes (requires root)."
+To use the SDDM login theme, go to System Settings > Startup and Shutdown > Login Screen (SDDM) and select 'Space Neon Plasma Minimal'."
