@@ -48,6 +48,20 @@ chmod +x install.sh
 7. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
 8. Install `rofi` through your distro package manager, then use `space-neon-launcher` (or bind it to `Meta+Space` in **System Settings → Shortcuts → Custom Shortcuts**) for the minimal application launcher.
 
+## Accent Variants
+
+The default accent is Ember orange (`#FF6B00`). Switch every theme file at once with the included script, then redeploy:
+
+```bash
+./scripts/set-accent.sh ice      # #00D4FF
+./scripts/set-accent.sh ember    # restore the default orange
+./deploy.sh
+```
+
+Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix** `#38FF8A`, **Carbon** `#E5E5E5`, or pass any custom `#RRGGBB`. Use `--list` to see the palette and `--dry-run` to preview changes.
+
+![Ice accent splash](screenshots/accent-ice-splash.png)
+
 ## Included Components
 
 | Component | Path |
@@ -62,6 +76,7 @@ chmod +x install.sh
 | SDDM login theme | `sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/` |
 | 4K matching wallpaper | `wallpapers/space-neon-orange-nebula.jpg` |
 | Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher` |
+| Accent switcher | `scripts/set-accent.sh` |
 
 ## Repository Structure
 
@@ -69,6 +84,8 @@ chmod +x install.sh
 space-neon-plasma/
 ├── install.sh
 ├── deploy.sh
+├── scripts/
+│   └── set-accent.sh
 ├── README.md
 ├── color-schemes/
 │   └── SpaceNeonPlasmaMinimal.colors

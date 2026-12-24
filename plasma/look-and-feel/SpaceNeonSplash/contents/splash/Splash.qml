@@ -105,7 +105,7 @@ Rectangle {
                 id: progressBar
                 height: parent.height
                 width: parent.width * Math.min(1.0, Math.max(0.05, root.stage / 6.0))
-                color: "#ffffff"
+                color: "#ff6b00"
                 radius: 1
 
                 Behavior on width {
