@@ -33,7 +33,7 @@ chmod +x install.sh
 
 2. **Make the scripts executable** (the zip preserves this, but if it doesn't survive a transfer):
    ```bash
-   chmod +x install.sh deploy.sh
+   chmod +x install.sh deploy.sh uninstall.sh
    ```
 
 3. **Run the installer:**
@@ -45,6 +45,18 @@ chmod +x install.sh
    ./deploy.sh
    ```
    Both scripts do the same core work — `deploy.sh` is the quieter, local-only version meant for repeat use on a machine you already set up once.
+
+### Backups
+
+Before installing, snapshot the files the installer would overwrite or edit:
+
+```bash
+./install.sh --backup
+# or
+./deploy.sh --backup
+```
+
+Backups go to `~/.local/share/space-neon-backup/<date>/` and include a `manifest.tsv` recording every saved file. They cover copied theme assets, KDE/GTK/Rofi config files, icon overrides, the font and Fontconfig files, and system-wide SDDM/font files when they are readable.
 
 ---
 
@@ -119,15 +131,22 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
 
 ## Uninstalling
 
-There's no uninstaller — remove the copied files manually if you want to revert:
+Run the uninstaller from the repo:
 
 ```bash
-rm ~/.local/share/color-schemes/SpaceNeonPlasmaMinimal.colors
-rm ~/.local/share/konsole/SpaceNeonPlasmaMinimal.colorscheme
-rm -rf ~/.local/share/aurorae/themes/SpaceNeonPlasmaMinimal
-rm -rf ~/.local/share/plasma/desktoptheme/SpaceNeonPlasmaMinimal
-rm -rf ~/.local/share/plasma/look-and-feel/SpaceNeonPlasmaMinimal
-sudo rm -rf /usr/share/sddm/themes/SpaceNeonPlasmaMinimal
+./uninstall.sh
 ```
 
-Then reset your GTK CSS (`~/.config/gtk-3.0/gtk.css`, `~/.config/gtk-4.0/gtk.css`) and pick a different color scheme and login-screen theme in System Settings.
+If a backup created with `--backup` exists, the newest one is restored first. Files the installer created are removed, files that existed before the backup are restored, and theme keys are unset from KDE config files. Without a backup, theme files are still removed and theme keys unset, but files that were overwritten during installation (for example `~/.config/rofi/config.rasi`) cannot be recovered.
+
+Options:
+
+```bash
+./uninstall.sh --dry-run            # show what would be restored/removed
+./uninstall.sh --list-backups       # list backups in ~/.local/share/space-neon-backup
+./uninstall.sh --backup-dir DIR     # restore a specific backup instead of the newest
+./uninstall.sh --no-restore         # remove theme files only; leave backups untouched
+./uninstall.sh --yes                # skip the confirmation prompt
+```
+
+System-wide files (`/usr/share/sddm/themes/SpaceNeonPlasmaMinimal` and the greeter font in `/usr/local/share/fonts/`) are removed with `sudo` when possible; otherwise the script prints the manual commands. Backups are kept after uninstalling — delete `~/.local/share/space-neon-backup/` manually once you no longer need them. If you selected the Space Neon wallpaper or SDDM login theme, pick replacements in System Settings, then log out and back in.

@@ -9,9 +9,40 @@ GREEN='\033[0;32m'
 ORANGE='\033[0;33m'
 NC='\033[0m'
 
-echo -e "${ORANGE}Deploying SpaceNeonPlasmaMinimal (local mode)...${NC}"
+BACKUP=false
+FORCE_GTK=false
+
+usage() {
+    cat <<'EOF'
+Usage: ./deploy.sh [--backup] [--force-gtk]
+
+  --backup      Snapshot files the deployer will touch into
+                ~/.local/share/space-neon-backup/<date>/ first
+  --force-gtk   Deploy GTK CSS even outside a KDE Plasma session
+  -h, --help    Show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --backup) BACKUP=true ;;
+        --force-gtk) FORCE_GTK=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Error: unknown option: $1" >&2; usage >&2; exit 1 ;;
+    esac
+    shift
+done
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+
+echo -e "${ORANGE}Deploying SpaceNeonPlasmaMinimal (local mode)...${NC}"
+
+if $BACKUP; then
+    space_neon_backup
+fi
 
 COLOR_DIR="$HOME/.local/share/color-schemes"
 GTK3_DIR="$HOME/.config/gtk-3.0"
@@ -151,7 +182,9 @@ _IS_KDE=false
 case "${_CURRENT_DE,,}" in
     *kde*|*plasma*) _IS_KDE=true ;;
 esac
-[[ " $* " == *" --force-gtk "* ]] && _IS_KDE=true
+if $FORCE_GTK; then
+    _IS_KDE=true
+fi
 
 if $_IS_KDE; then
     echo -e "${GREEN}[+] Applying GTK overrides (KDE Plasma session detected)...${NC}"

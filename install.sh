@@ -8,6 +8,30 @@ GREEN='\033[0;32m'
 ORANGE='\033[0;33m'
 NC='\033[0m' # No Color
 
+BACKUP=false
+FORCE_GTK=false
+
+usage() {
+    cat <<'EOF'
+Usage: ./install.sh [--backup] [--force-gtk]
+
+  --backup      Snapshot files the installer will touch into
+                ~/.local/share/space-neon-backup/<date>/ first
+  --force-gtk   Deploy GTK CSS even outside a KDE Plasma session
+  -h, --help    Show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --backup) BACKUP=true ;;
+        --force-gtk) FORCE_GTK=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Error: unknown option: $1" >&2; usage >&2; exit 1 ;;
+    esac
+    shift
+done
+
 echo -e "${ORANGE}========================================${NC}"
 echo -e "${ORANGE} Installing Space Neon Plasma Minimal Theme... ${NC}"
 echo -e "${ORANGE}========================================${NC}"
@@ -140,9 +164,6 @@ install_sddm_theme() {
     echo "    Select 'Space Neon Plasma Minimal' in System Settings > Startup and Shutdown > Login Screen (SDDM)."
 }
 
-# Create directories if they don't exist
-mkdir -p "$COLOR_DIR" "$GTK3_DIR" "$GTK4_DIR" "$KONSOLE_DIR" "$PLASMA_THEME_DIR" "$PLASMA_LOOKANDFEEL_DIR" "$WALLPAPER_DIR" "$ICON_DIR" "$SCALABLE_ICON_DIR" "$ROFI_DIR" "$BIN_DIR" "$APPLICATIONS_DIR"
-
 # Get current script directory. If the script is being executed directly from a
 # raw GitHub URL, bootstrap the repo into a temp directory first so the theme
 # assets are still available.
@@ -187,6 +208,16 @@ if [ ! -f "$SCRIPT_DIR/color-schemes/SpaceNeonPlasmaMinimal.colors" ]; then
     fi
 fi
 
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+
+if $BACKUP; then
+    space_neon_backup
+fi
+
+# Create directories if they don't exist
+mkdir -p "$COLOR_DIR" "$GTK3_DIR" "$GTK4_DIR" "$KONSOLE_DIR" "$PLASMA_THEME_DIR" "$PLASMA_LOOKANDFEEL_DIR" "$WALLPAPER_DIR" "$ICON_DIR" "$SCALABLE_ICON_DIR" "$ROFI_DIR" "$BIN_DIR" "$APPLICATIONS_DIR"
+
 # Copy configurations
 echo -e "${GREEN}[+] Copying color schemes, Plasma themes, icons...${NC}"
 cp -f "$SCRIPT_DIR/color-schemes/SpaceNeonPlasmaMinimal.colors" "$COLOR_DIR/"
@@ -200,7 +231,9 @@ _IS_KDE=false
 case "${_CURRENT_DE,,}" in
     *kde*|*plasma*) _IS_KDE=true ;;
 esac
-[[ " $* " == *" --force-gtk "* ]] && _IS_KDE=true
+if $FORCE_GTK; then
+    _IS_KDE=true
+fi
 
 if $_IS_KDE; then
     echo -e "${GREEN}[+] Applying GTK overrides (KDE Plasma session detected)...${NC}"

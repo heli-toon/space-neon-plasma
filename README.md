@@ -48,6 +48,22 @@ chmod +x install.sh
 7. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
 8. Install `rofi` through your distro package manager, then use `space-neon-launcher` (or bind it to `Meta+Space` in **System Settings → Shortcuts → Custom Shortcuts**) for the minimal application launcher.
 
+## Backups & Uninstall
+
+Snapshot files the installer would overwrite before installing:
+
+```bash
+./install.sh --backup    # or: ./deploy.sh --backup
+```
+
+Backups are written to `~/.local/share/space-neon-backup/<date>/`. To remove the theme and restore the newest backup:
+
+```bash
+./uninstall.sh
+```
+
+Use `./uninstall.sh --dry-run` to preview, `--list-backups` to inspect snapshots, `--backup-dir DIR` to choose one, `--no-restore` to remove files without restoring, or `--yes` to skip confirmation. See [INSTALL.md](INSTALL.md) for details.
+
 ## Accent Variants
 
 The default accent is Ember orange (`#FF6B00`). Switch every theme file at once with the included script, then redeploy:
@@ -77,6 +93,7 @@ Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix
 | 4K matching wallpaper | `wallpapers/space-neon-orange-nebula.jpg` |
 | Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher` |
 | Accent switcher | `scripts/set-accent.sh` |
+| Uninstaller & backup helpers | `uninstall.sh`, `lib/common.sh` |
 
 ## Repository Structure
 
@@ -84,6 +101,9 @@ Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix
 space-neon-plasma/
 ├── install.sh
 ├── deploy.sh
+├── uninstall.sh
+├── lib/
+│   └── common.sh
 ├── scripts/
 │   └── set-accent.sh
 ├── README.md

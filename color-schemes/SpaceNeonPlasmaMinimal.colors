@@ -25,8 +25,8 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate=77,77,77
-BackgroundNormal=101,101,101
+BackgroundAlternate=44,44,48
+BackgroundNormal=58,58,62
 DecorationFocus=255,107,0
 DecorationHover=255,107,0
 ForegroundActive=255,107,0

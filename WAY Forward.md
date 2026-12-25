@@ -5,12 +5,13 @@
 > This document is about (a) fixing the loose ends and (b) the customizations that give the
 > most visual return for the least effort.
 
-> **Completion audit (2026-12-23):** Checked against the repository.
+> **Completion audit (2026-12-25):** Checked against the repository.
 > Already in place: color scheme, Plasma desktop theme, GTK 3/4 CSS, Rofi launcher and config,
 > YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings sync),
 > the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming
-> ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, and a self-contained
-> Qt Quick SDDM login theme (see §4.10).
+> ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained
+> Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, and `--backup`
+> with `uninstall.sh`.
 > Still open: the remaining items in the weekend checklist (§9), plus the unfixed P0–P3 items in §5.
 
 ---
@@ -30,7 +31,7 @@
 | Icons | ✅ Works | YAMIS + per-app icon overrides |
 | Font | ✅ Automatic | JetBrainsMono Nerd Font Mono, downloaded at install time |
 | Install scripts | ⚠️ Diverging | `install.sh` and `deploy.sh` are near-duplicates that drift |
-| Uninstall / backups | ❌ Missing | INSTALL.md tells users to `rm` files by hand |
+| Uninstall / backups | ✅ Works | `--backup` snapshot to `~/.local/share/space-neon-backup/`; `uninstall.sh` restores latest and removes theme files |
 | Licensing | ⚠️ Inconsistent | README says MIT, metadata says GPL-3.0, no `LICENSE` file |
 | Repo hygiene | ⚠️ Bloated | 4 identical 600 KB logos, 3 identical FDM icons, 13 MB of wallpapers |
 
@@ -116,22 +117,27 @@ Ideas worth shipping as built-in variants:
 
 ### 4.2 Tune the grayscale ladder
 
-The current surfaces are a bit uneven — `[Colors:Button]` is `#656565`, much lighter than the
-`#0A0A0B` promise. A tighter ladder reads more "deep space":
+The surfaces started uneven — `[Colors:Button]` was `#656565`, much lighter than the
+`#0A0A0B` promise. Buttons and the Aurorae titlebar are now darkened; the remaining ladder still
+reads lighter than "deep space":
 
 | Surface | Current | Suggested |
 |---|---|---|
 | Window | `54,54,54` | `30,30,32` |
 | View | `36,36,36` | `22,22,24` |
 | Header | `54,54,54` | `26,26,28` |
-| Button | `101,101,101` | `58,58,62` |
+| Button | `58,58,62` (alternate `44,44,48`) ✅ | `58,58,62` |
 | Tooltip | `51,51,51` | `32,32,34` |
 | Panel | SVG `#23262b` | `#111114` |
-| Aurorae titlebar | `#23262b` | `#0A0A0B` |
+| Aurorae titlebar | `#0A0A0B` (inactive `#070708`) ✅ | `#0A0A0B` |
 
 Edit the `[Colors:*]` sections in **both** `.colors` copies, and the `fill=` values in
 `aurorae/.../decoration.svg`, then re-run `deploy.sh`. Buttons become less "Breeze gray" and the
 whole desktop recedes except the accent.
+
+> **Applied (2026-12-25):** `[Colors:Button]` is now `58,58,62` (alternate `44,44,48`) in both
+> color files, and the Aurorae active titlebar is `#0A0A0B` (inactive `#070708`). The other rows
+> remain optional refinements.
 
 ### 4.3 Corners, borders, density
 
@@ -404,7 +410,7 @@ changes shape between stages.
 | **P0** | ✅ Fixed: `contents/defaults` now sets `ColorScheme=SpaceNeonPlasmaMinimal` | Also updated the same key in `desktoptheme/colors` |
 | **P1** | ✅ Fixed: Konsole scheme now has the full 16-color ANSI palette with intense variants | See 4.9 |
 | **P1** | `install.sh` and `deploy.sh` drift (warnings, YAMIS guard, output) | Extract `lib/common.sh`; keep only remote bootstrap vs local in each entrypoint |
-| **P1** | No backups, no uninstall | `--backup` to `~/.local/share/space-neon-backup/<date>/`; ship `uninstall.sh` that restores |
+| **P1** | ✅ Fixed: `--backup` snapshots managed files to `~/.local/share/space-neon-backup/<date>/`; `uninstall.sh` restores the newest backup or removes theme files | Backup helpers live in `lib/common.sh`; preview with `./uninstall.sh --dry-run` |
 | **P2** | `lookandfeeltool -a` silently disables Night Color (`[kwinrc][NightColor] Active=false`) | Remove it or make it an explicit choice |
 | **P2** | ✅ Fixed: README, INSTALL, scripts, Konsole, desktop theme, and SDDM now use "Space Neon Plasma Minimal" | Display names aligned with `SpaceNeonPlasmaMinimal` IDs |
 | **P2** | Licensing: README MIT, metadata GPL-3.0/GPLv3, no `LICENSE` | Pick one (GPL-3.0 fits KDE ecosystem) and add the file |
@@ -417,8 +423,8 @@ changes shape between stages.
 
 These turn a personal rice into a maintainable project:
 
-1. **Shared library** — `lib/common.sh` with `copy_assets`, `apply_kde`, `install_font`,
-   `backup_configs`, `die`. Both entrypoints source it.
+1. **Shared library** — `lib/common.sh` now holds the managed-path and backup helpers; move
+   `copy_assets`, `apply_kde`, `install_font`, and `die` there next. Both entrypoints source it.
 2. **Flags** — `--dry-run`, `--backup`, `--uninstall`, `--no-font`, `--no-icons`,
    `--force-gtk` (✅ already implemented), `--accent=#RRGGBB`, `--font="Family"`, `--wallpaper=file`. Print what will change.
 3. **`scripts/validate.sh`** — `shellcheck`, `desktop-file-validate`, `xmllint` on SVGs,
@@ -455,7 +461,7 @@ These turn a personal rice into a maintainable project:
 | **Now** | ✅ Done: fix `SpaceNeonOrange` → real scheme ID; finish SDDM; add Konsole colors | — | High (correctness) |
 | **Now** | Deduplicate assets, add `LICENSE`, align docs | 1 h | Medium |
 | **Next** | `scripts/set-accent.sh` + 3 accent variants; full palette audit | 4–6 h | High (signature feature) |
-| **Next** | `uninstall.sh` + `--backup` + shared `lib/common.sh` | 3–5 h | High (trust) |
+| **Next** | ✅ `uninstall.sh` + `--backup` (backup helpers in `lib/common.sh`); remaining shared-lib extraction open | — | High (trust) |
 | **Next** | GTK/Kvantum/libadwaita extras + rofi powermenu | 4–6 h | Medium |
 | **Later** | `layout.js` default panel; Plymouth/GRUB themes; screenshots | 1–2 days | High (polish) |
 | **Later** | CI, KDE Store/AUR packaging, pinned font version | 1–2 days | Medium (growth) |
@@ -473,8 +479,8 @@ These turn a personal rice into a maintainable project:
 - [x] Switch the splash progress bar to orange
 - [x] Try one accent variant (Ice `#00D4FF`) via `set-accent.sh` and screenshot it
   (`screenshots/accent-ice-splash.png`; repo restored to Ember afterwards)
-- [ ] Darken `[Colors:Button]` and the Aurorae titlebar to match the black identity
-- [ ] Add `--backup` and an `uninstall.sh`
+- [x] Darken `[Colors:Button]` and the Aurorae titlebar to match the black identity
+- [x] Add `--backup` and an `uninstall.sh`
 - [ ] Deduplicate the 600 KB logos and the 3 FDM icons
 - [ ] Add `LICENSE` (GPL-3.0) and a `CHANGELOG.md`
 - [ ] Bind `space-neon-launcher` to `Meta+Space`
