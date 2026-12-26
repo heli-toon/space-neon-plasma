@@ -8,5 +8,5 @@ X-KDE-ServiceTypes=Plasma/LookAndFeel
 X-KDE-PluginInfo-Author=Muhaimin
 X-KDE-PluginInfo-Name=SpaceNeonSplash
 X-KDE-PluginInfo-Version=1.0
-X-KDE-PluginInfo-License=GPLv2+
+X-KDE-PluginInfo-License=GPL-3.0-or-later
 X-KDE-PluginInfo-EnabledByDefault=true

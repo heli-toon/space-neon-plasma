@@ -11,5 +11,5 @@ X-KDE-PluginInfo-Name=SpaceNeonPlasmaMinimal
 X-KDE-PluginInfo-Version=1.0
 X-KDE-PluginInfo-Category=Plasma Look and Feel
 X-KDE-PluginInfo-Depends=
-X-KDE-PluginInfo-License=GPLv3
+X-KDE-PluginInfo-License=GPL-3.0-or-later
 X-KDE-PluginInfo-EnabledByDefault=true

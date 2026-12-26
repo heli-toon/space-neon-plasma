@@ -3,6 +3,7 @@
         "Name": "Space Neon Splash",
         "Description": "Pure Monochrome Black & White Minimal KDE Splash Screen",
         "Id": "SpaceNeonSplash",
+        "License": "GPL-3.0-or-later",
         "ServiceTypes": [
             "Plasma/LookAndFeel"
         ],

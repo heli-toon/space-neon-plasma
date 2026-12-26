@@ -107,6 +107,9 @@ space-neon-plasma/
 ├── scripts/
 │   └── set-accent.sh
 ├── README.md
+├── INSTALL.md
+├── CHANGELOG.md
+├── LICENSE
 ├── color-schemes/
 │   └── SpaceNeonPlasmaMinimal.colors
 ├── gtk/
@@ -143,4 +146,4 @@ Don't forget to drop a `preview.png` screenshot of your desktop into the repo ro
 
 ## License
 
-MIT
+Space Neon Plasma Minimal is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). See [LICENSE](LICENSE) for the full text.

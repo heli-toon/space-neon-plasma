@@ -5,14 +5,15 @@
 > This document is about (a) fixing the loose ends and (b) the customizations that give the
 > most visual return for the least effort.
 
-> **Completion audit (2026-12-25):** Checked against the repository.
+> **Completion audit (2026-12-26):** Checked against the repository.
 > Already in place: color scheme, Plasma desktop theme, GTK 3/4 CSS, Rofi launcher and config,
 > YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings sync),
 > the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming
 > ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained
-> Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, and `--backup`
-> with `uninstall.sh`.
-> Still open: the remaining items in the weekend checklist (§9), plus the unfixed P0–P3 items in §5.
+> Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, `--backup`
+> with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB KDE/Plasma
+> logo), and an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`.
+> Still open: the remaining weekend checklist items (§9), plus the unfixed P0–P3 items in §5.
 
 ---
 
@@ -32,8 +33,8 @@
 | Font | ✅ Automatic | JetBrainsMono Nerd Font Mono, downloaded at install time |
 | Install scripts | ⚠️ Diverging | `install.sh` and `deploy.sh` are near-duplicates that drift |
 | Uninstall / backups | ✅ Works | `--backup` snapshot to `~/.local/share/space-neon-backup/`; `uninstall.sh` restores latest and removes theme files |
-| Licensing | ⚠️ Inconsistent | README says MIT, metadata says GPL-3.0, no `LICENSE` file |
-| Repo hygiene | ⚠️ Bloated | 4 identical 600 KB logos, 3 identical FDM icons, 13 MB of wallpapers |
+| Licensing | ✅ Consistent | README and metadata use GPL-3.0-or-later; `LICENSE` added |
+| Repo hygiene | ⚠️ Partial | Icons deduplicated; 13 MB of wallpapers still in-repo |
 
 The identity is good. The next phase is **consistency, reproducibility, and a few high-impact
 customization hooks** — not a redesign.
@@ -203,8 +204,10 @@ whole desktop recedes except the accent.
   create `icons/apps/` and a loop in the installer that copies `icons/apps/*.svg` into
   `~/.local/share/icons/hicolor/scalable/apps/` and `~/.local/share/icons/YAMIS/apps/scalable/`.
   Then adding an app icon is a file drop, not a script edit.
-- Drop the three identical FDM files and the four identical KDE logos. Keep one source file per
-  icon and rename at install time (`start-here.svg` ← `logo.svg`).
+- ✅ Deduplicated: one FDM icon and one KDE/Plasma logo source remain in `icons/`, and the
+  installers copy them to the alias names at install time. The logo SVG was also reduced from
+  twelve duplicate glyph paths to one (~600 KB → ~50 KB), and the two splash packages carry the
+  same compact copy of that logo.
 
 ### 4.7 Wallpapers
 
@@ -413,8 +416,8 @@ changes shape between stages.
 | **P1** | ✅ Fixed: `--backup` snapshots managed files to `~/.local/share/space-neon-backup/<date>/`; `uninstall.sh` restores the newest backup or removes theme files | Backup helpers live in `lib/common.sh`; preview with `./uninstall.sh --dry-run` |
 | **P2** | `lookandfeeltool -a` silently disables Night Color (`[kwinrc][NightColor] Active=false`) | Remove it or make it an explicit choice |
 | **P2** | ✅ Fixed: README, INSTALL, scripts, Konsole, desktop theme, and SDDM now use "Space Neon Plasma Minimal" | Display names aligned with `SpaceNeonPlasmaMinimal` IDs |
-| **P2** | Licensing: README MIT, metadata GPL-3.0/GPLv3, no `LICENSE` | Pick one (GPL-3.0 fits KDE ecosystem) and add the file |
-| **P2** | 4 identical 600 KB logos + 3 identical FDM icons; 13 MB wallpapers | Deduplicate; keep one source asset per icon; consider WebP/LFS |
+| **P2** | ✅ Fixed: licensing was inconsistent (README MIT, metadata GPL-3.0/GPLv3, no `LICENSE`) | Unified on GPL-3.0-or-later; added full `LICENSE` and updated metadata + README |
+| **P2** | ✅ Fixed (icons): 4 identical 600 KB logos + 3 identical FDM icons | Single icon sources in `icons/`, aliases copied at install time; logo SVG shrunk to ~50 KB. 13 MB wallpapers still open |
 | **P3** | Aurorae decoration "not working" | Test on Plasma 5.27 + 6.x; if unreliable, document Breeze fallback or ship a KWin script alternative |
 
 ---
@@ -481,8 +484,8 @@ These turn a personal rice into a maintainable project:
   (`screenshots/accent-ice-splash.png`; repo restored to Ember afterwards)
 - [x] Darken `[Colors:Button]` and the Aurorae titlebar to match the black identity
 - [x] Add `--backup` and an `uninstall.sh`
-- [ ] Deduplicate the 600 KB logos and the 3 FDM icons
-- [ ] Add `LICENSE` (GPL-3.0) and a `CHANGELOG.md`
+- [x] Deduplicate the 600 KB logos and the 3 FDM icons
+- [x] Add `LICENSE` (GPL-3.0) and a `CHANGELOG.md`
 - [ ] Bind `space-neon-launcher` to `Meta+Space`
 - [ ] Capture 3 screenshots for the README
 
@@ -492,7 +495,7 @@ These turn a personal rice into a maintainable project:
 
 1. **Plasma 5 support** — keep the dual `kwriteconfig5/6` paths, or target Plasma 6 only and simplify?
 2. **Name** — ✅ Decided: "Space Neon Plasma Minimal" for display name, `SpaceNeonPlasmaMinimal` for IDs.
-3. **License** — MIT (permissive, simple) or GPL-3.0 (matches the Aurorae/Plasma ecosystem)?
+3. **License** — ✅ Decided: GPL-3.0-or-later (see `LICENSE`).
 4. **SDDM** — ✅ Decided: keep and finish the real QML theme (see §4.10).
 5. **Repo size** — keep full-resolution wallpapers in-repo, move them to releases, or use LFS?
 6. **Dynamic color** — offer optional "accent from wallpaper" (Plasma 6 setting) or keep the fixed
