@@ -54,6 +54,7 @@ EOF
 space_neon_modified_home_paths() {
     cat <<EOF
 $HOME/.config/kdeglobals
+$HOME/.config/kglobalshortcutsrc
 $HOME/.config/ksplashrc
 $HOME/.config/plasmarc
 $HOME/.config/kwinrc
@@ -144,6 +145,45 @@ space_neon_backup() {
 
     echo "[+] Backup created: $backup_dir"
     echo "    $count existing item(s) saved. Restore with ./uninstall.sh"
+}
+
+# Bind space-neon-launcher to Meta+Space in KDE's global shortcut system.
+# The launcher .desktop file carries X-KDE-Shortcuts, and the explicit
+# kglobalshortcutsrc entry makes the binding active immediately on Plasma 5.27
+# and Plasma 6 (whose KWin picks up new command shortcuts at startup).
+space_neon_bind_launcher_shortcut() {
+    local applications_dir="$HOME/.local/share/applications"
+    local desktop_file="$applications_dir/space-neon-launcher.desktop"
+    local writeconfig=""
+
+    [ -f "$desktop_file" ] || return 0
+
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        writeconfig="kwriteconfig6"
+    elif command -v kwriteconfig5 >/dev/null 2>&1; then
+        writeconfig="kwriteconfig5"
+    fi
+
+    if [ -n "$writeconfig" ]; then
+        "$writeconfig" --file kglobalshortcutsrc \
+            --group "space-neon-launcher.desktop" \
+            --key "_launch" "Meta+Space,Meta+Space,Space Neon Launcher"
+        "$writeconfig" --file kglobalshortcutsrc \
+            --group "space-neon-launcher.desktop" \
+            --key "_k_friendly_name" "Space Neon Launcher"
+    fi
+
+    kbuildsycoca6 --noincremental >/dev/null 2>&1 || kbuildsycoca5 --noincremental >/dev/null 2>&1 || true
+
+    # On Plasma 5 the kglobalaccel5 daemon only reads new bindings on startup.
+    # Plasma 6 runs KGlobalAccel inside KWin, where a relogin activates them.
+    if command -v kglobalaccel5 >/dev/null 2>&1 && pgrep -x kglobalaccel5 >/dev/null 2>&1; then
+        pkill -x kglobalaccel5 2>/dev/null || true
+        sleep 0.5
+        setsid kglobalaccel5 >/dev/null 2>&1 &
+    fi
+
+    echo "  Bound space-neon-launcher to Meta+Space"
 }
 
 # Print the newest backup directory containing a manifest, if any.

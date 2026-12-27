@@ -13,9 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GPL-3.0-or-later` metadata across the Aurorae, Plasma, Splash, and SDDM
   components.
 - `CHANGELOG.md`.
+- Automatic `Meta+Space` binding for `space-neon-launcher` on install/deploy
+  (via `X-KDE-Shortcuts`, `kglobalshortcutsrc`, and a Plasma 5 `kglobalaccel5`
+  reload), with cleanup in `uninstall.sh`.
+- Real README screenshots: desktop (`preview.png`), Rofi launcher
+  (`screenshots/launcher.png`), and Konsole (`screenshots/konsole.png`).
 
 ### Changed
 
+- Replaced the placeholder `preview.png` with a real desktop screenshot and
+  documented the automatic launcher shortcut in README and INSTALL.
 - Deduplicated icon assets: removed the extra copies of the Free Download
   Manager and KDE Plasma logo icons; the installers copy the single
   `icons/start-here-kde.svg` to the `start-here`, `start-here-kde`, and `kde`

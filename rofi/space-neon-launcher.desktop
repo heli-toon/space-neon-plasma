@@ -6,3 +6,4 @@ Exec=space-neon-launcher
 Icon=system-search
 Terminal=false
 Categories=Utility;
+X-KDE-Shortcuts=Meta+Space

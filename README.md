@@ -2,7 +2,7 @@
 
 An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performance and aesthetic clarity. Deep space blacks (`#0A0A0B`), grayscale hierarchy, and vibrant neon orange (`#FF6B00`) accents.
 
-![Preview](preview.png)
+![Space Neon Plasma Minimal desktop](preview.png)
 
 ## Features
 
@@ -19,6 +19,12 @@ An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performan
 - **Multi-version support** — works on KDE Plasma 5 and Plasma 6.
 - **Matching Konsole theme** included for a consistent terminal look.
 - **Matching SDDM login screen** — self-contained Qt Quick greeter using the same orange-nebula wallpaper and orange accent.
+
+## Screenshots
+
+![Rofi launcher](screenshots/launcher.png)
+
+![Konsole with the Space Neon palette](screenshots/konsole.png)
 
 ## One-Line Quick Install
 
@@ -46,7 +52,7 @@ chmod +x install.sh
 5. **JetBrainsMono Nerd Font Mono** is installed automatically into `~/.local/share/fonts` and wired into Plasma, GTK, and Fontconfig. When the SDDM theme is installed with `sudo`, the font is also copied system-wide to `/usr/local/share/fonts/` so the greeter can use it.
 6. The **Space Neon SDDM login screen** is installed to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (the installer asks for `sudo` when available; otherwise it prints the manual copy command). Select **Space Neon Plasma Minimal** in **System Settings → Startup and Shutdown → Login Screen (SDDM)**. The boot greeter is SDDM; a lock screen after idle/suspend is Plasma's separate **Screen Locking** feature.
 7. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
-8. Install `rofi` through your distro package manager, then use `space-neon-launcher` (or bind it to `Meta+Space` in **System Settings → Shortcuts → Custom Shortcuts**) for the minimal application launcher.
+8. Install `rofi` through your distro package manager. The installer binds `space-neon-launcher` to `Meta+Space` automatically (via KDE global shortcuts); you can change the binding in **System Settings → Shortcuts**. On Plasma 6, log out and back in if the shortcut is not active yet.
 
 ## Backups & Uninstall
 
@@ -91,7 +97,8 @@ Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix
 | Antigravity application icon | `icons/antigravity.svg` |
 | SDDM login theme | `sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/` |
 | 4K matching wallpaper | `wallpapers/space-neon-orange-nebula.jpg` |
-| Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher` |
+| Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher`, `rofi/space-neon-launcher.desktop` |
+| Screenshots | `preview.png`, `screenshots/` |
 | Accent switcher | `scripts/set-accent.sh` |
 | Uninstaller & backup helpers | `uninstall.sh`, `lib/common.sh` |
 
@@ -110,6 +117,11 @@ space-neon-plasma/
 ├── INSTALL.md
 ├── CHANGELOG.md
 ├── LICENSE
+├── preview.png
+├── screenshots/
+│   ├── launcher.png
+│   ├── konsole.png
+│   └── accent-ice-splash.png
 ├── color-schemes/
 │   └── SpaceNeonPlasmaMinimal.colors
 ├── gtk/
@@ -142,7 +154,7 @@ git remote add origin https://github.com/heli-toon/space-neon-plasma.git
 git push -u origin master
 ```
 
-Don't forget to drop a `preview.png` screenshot of your desktop into the repo root before pushing — the README links to it.
+Screenshots live at `preview.png` (desktop) and in `screenshots/` (launcher, Konsole, and the Ice accent splash). Update them whenever the theme changes.
 
 ## License
 

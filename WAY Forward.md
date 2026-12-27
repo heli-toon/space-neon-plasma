@@ -5,15 +5,18 @@
 > This document is about (a) fixing the loose ends and (b) the customizations that give the
 > most visual return for the least effort.
 
-> **Completion audit (2026-12-26):** Checked against the repository.
+> **Completion audit (2026-12-27):** Checked against the repository.
 > Already in place: color scheme, Plasma desktop theme, GTK 3/4 CSS, Rofi launcher and config,
+> automatic `Meta+Space` shortcut binding for `space-neon-launcher`, README screenshots
+> (desktop, launcher, Konsole, Ice splash),
 > YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings sync),
 > the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming
 > ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained
 > Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, `--backup`
 > with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB KDE/Plasma
 > logo), and an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`.
-> Still open: the remaining weekend checklist items (§9), plus the unfixed P0–P3 items in §5.
+> Still open: the unfixed P0–P3 items in §5 (install/deploy drift, Night Color reset,
+> Aurorae testing, wallpaper repo size, and the remaining customization ideas).
 
 ---
 
@@ -348,8 +351,11 @@ preview.jpg       # KCM screenshot
 
 ### 4.11 Rofi launcher
 
-- Bind it: **System Settings → Shortcuts → Custom Shortcuts → New → Command/URL** →
-  `space-neon-launcher`, trigger `Meta+Space`. (`Alt+Space` is usually KRunner; either is fine.)
+- ✅ **Shortcut:** `install.sh` / `deploy.sh` bind `space-neon-launcher` to `Meta+Space` via
+  `rofi/space-neon-launcher.desktop` (`X-KDE-Shortcuts=Meta+Space`) plus a
+  `[space-neon-launcher.desktop]` entry in `~/.config/kglobalshortcutsrc`; Plasma 5 reloads
+  `kglobalaccel5`, Plasma 6 picks it up on login. Rebind or clear it in
+  **System Settings → Shortcuts**. (`Alt+Space` is usually KRunner; either is fine.)
 - **Wayland:** stock `rofi` runs through XWayland. For native layer-shell positioning/blur use
   `rofi-wayland` and change the launcher’s `exec rofi` accordingly.
 - Add modes worth having:
@@ -449,8 +455,10 @@ These turn a personal rice into a maintainable project:
 - **KDE Store / Pling** — upload the look-and-feel + desktop theme packages; this is where most
   users find KDE themes.
 - **AUR** — `space-neon-plasma-git` PKGBUILD (Arch/Manjaro audience is large for this aesthetic).
-- **README showcase** — 3–4 screenshots (desktop, launcher, Konsole, splash) and a short GIF of
-  `install.sh` running. The current single `preview.png` undersells the theme.
+- **README showcase** — ✅ 3 screenshots live in the repo: desktop (`preview.png`, replacing the
+  old placeholder), Rofi launcher (`screenshots/launcher.png`), and Konsole
+  (`screenshots/konsole.png`), plus the Ice splash preview. A short GIF of `install.sh` running
+  would still help.
 - **Launch post** — r/unixporn, r/kde, KDE Discuss. Lead with the boot-to-desktop consistency and
   the "no blue fallback" detail; those are the differentiators.
 - **Changelog + issues** — `CHANGELOG.md` and issue templates keep contributions manageable.
@@ -474,7 +482,7 @@ These turn a personal rice into a maintainable project:
 
 ## 9. Weekend checklist
 
-> Audited 2026-12-22.
+> Audited 2026-12-27. All weekend checklist items complete.
 
 - [x] Change `SpaceNeonOrange` → `SpaceNeonPlasmaMinimal` in `look-and-feel/.../defaults`
 - [x] Add the missing Konsole ANSI colors
@@ -486,8 +494,10 @@ These turn a personal rice into a maintainable project:
 - [x] Add `--backup` and an `uninstall.sh`
 - [x] Deduplicate the 600 KB logos and the 3 FDM icons
 - [x] Add `LICENSE` (GPL-3.0) and a `CHANGELOG.md`
-- [ ] Bind `space-neon-launcher` to `Meta+Space`
-- [ ] Capture 3 screenshots for the README
+- [x] Bind `space-neon-launcher` to `Meta+Space`
+  (desktop entry + `kglobalshortcutsrc` in `lib/common.sh`, called by both installers and cleaned up by `uninstall.sh`)
+- [x] Capture 3 screenshots for the README
+  (`preview.png` desktop, `screenshots/launcher.png`, `screenshots/konsole.png`)
 
 ---
 

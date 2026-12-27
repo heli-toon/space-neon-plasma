@@ -91,9 +91,12 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
 4. **Select the SDDM login screen:**
    System Settings → **Startup and Shutdown → Login Screen (SDDM)** → select **Space Neon Plasma Minimal**. If it is not listed, confirm the theme folder exists at `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (SDDM does not read `~/.local/share/sddm/themes`).
 
-5. **Go ultra-minimal (optional):**
+5. **Rofi launcher (optional):**
+   Install `rofi` through your distro package manager. The installer binds `space-neon-launcher` to `Meta+Space`; on Plasma 6, log out and back in if the shortcut is not active yet. You can rebind or remove it in System Settings → **Shortcuts**.
+
+6. **Go ultra-minimal (optional):**
    - Right-click the Plasma panel → **Enter Edit Mode** → set panel to **Auto-Hide**, remove default widgets you don't need.
-   - Use `Alt+Space` for KRunner instead of a full app menu, or install **Rofi** for a leaner launcher.
+   - Use `Alt+Space` for KRunner, or the Rofi launcher on `Meta+Space`, instead of a full app menu.
 
 ---
 

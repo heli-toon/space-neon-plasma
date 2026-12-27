@@ -271,13 +271,17 @@ while IFS= read -r path; do
 done < <(space_neon_system_paths)
 
 # Unset theme keys from KDE config files that were not restored from backup.
-for rel in .config/kdeglobals .config/ksplashrc .config/plasmarc .config/kwinrc; do
+for rel in .config/kdeglobals .config/ksplashrc .config/plasmarc .config/kwinrc .config/kglobalshortcutsrc; do
     if backup_has home "$rel"; then
         continue
     fi
     path="$HOME/$rel"
     [ -f "$path" ] || continue
     case "$rel" in
+        .config/kglobalshortcutsrc)
+            delete_kde_key "$path" "space-neon-launcher.desktop" _launch
+            delete_kde_key "$path" "space-neon-launcher.desktop" _k_friendly_name
+            ;;
         .config/kdeglobals)
             for key in ColorScheme AccentColor accentColorFromWallpaper \
                        font fixed menuFont toolBarFont toolbarFont activeFont \
