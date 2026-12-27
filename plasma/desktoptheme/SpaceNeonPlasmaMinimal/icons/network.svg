@@ -59,7 +59,7 @@
         color:#efefef;
       }
       .ColorScheme-Highlight {
-        color:#3498db;
+        color:#ff6b00;
       }
       .ColorScheme-ViewText {
         color:#363636;
@@ -68,10 +68,10 @@
         color:#fcfcfc;
       }
       .ColorScheme-ViewHover {
-        color:#93cee9;
+        color:#ff6b00;
       }
       .ColorScheme-ViewFocus{
-        color:#3daee9;
+        color:#ff6b00;
       }
       .ColorScheme-ButtonText {
         color:#363636;
@@ -80,10 +80,10 @@
         color:#efefef;
       }
       .ColorScheme-ButtonHover {
-        color:#93cee9;
+        color:#ff6b00;
       }
       .ColorScheme-ButtonFocus{
-        color:#3daee9;
+        color:#ff6b00;
       }
       .ColorScheme-NegativeText{
         color:#e74c3c;

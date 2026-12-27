@@ -7,14 +7,17 @@
 
 > **Completion audit (2026-12-27):** Checked against the repository.
 > Already in place: color scheme, Plasma desktop theme, GTK 3/4 CSS, Rofi launcher and config,
-> automatic `Meta+Space` shortcut binding for `space-neon-launcher`, README screenshots
-> (desktop, launcher, Konsole, Ice splash),
+> automatic `Meta+Space` shortcut binding for `space-neon-launcher`, README showcase
+> (desktop, launcher, Konsole, SDDM preview, Ember splash, Ice splash),
+> real look-and-feel preview assets (`contents/previews/` in both the global and splash packages),
 > YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings sync),
 > the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming
 > ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained
 > Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, `--backup`
 > with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB KDE/Plasma
-> logo), and an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`.
+> logo), an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`, and an accent
+> audit that removed Breeze-blue SVG fallbacks (including `busywidget.svg`, `glowbar.svg`, and
+> the meter widgets) with `set-accent.sh` now rewriting `.svg`/`.svgz` assets too.
 > Still open: the unfixed P0–P3 items in §5 (install/deploy drift, Night Color reset,
 > Aurorae testing, wallpaper repo size, and the remaining customization ideas).
 
@@ -25,12 +28,13 @@
 | Area | State | Notes |
 |---|---|---|
 | Color scheme | ✅ Solid | `color-schemes/SpaceNeonPlasmaMinimal.colors`, orange `255,107,0` |
-| Plasma desktop theme | ✅ Solid | Full SVG widget/tray set, auto-recolored by the scheme |
-| Global look-and-feel | ✅ Solid | `contents/defaults` points at `SpaceNeonPlasmaMinimal` |
+| Plasma desktop theme | ✅ Solid | Full SVG widget/tray set, auto-recolored by the scheme; Breeze-blue fallbacks replaced with accent/currentColor |
+| Global look-and-feel | ✅ Solid | `contents/defaults` points at `SpaceNeonPlasmaMinimal`; real previews in `contents/previews/` |
+| Splash screen | ✅ Complete | `SpaceNeonSplash` with Ember progress bar; real preview in `contents/previews/splash.png` |
 | Aurorae window decoration | ⚠️ Fragile | Committed as "not working for now"; tested on Plasma 6 only |
 | GTK 3 / GTK 4 CSS | ✅ Works | GTK 4 / libadwaita only partially respects it |
 | Konsole | ✅ Complete | Full 16-color ANSI palette with intense variants |
-| SDDM | ✅ Fixed | Self-contained Qt Quick greeter (`Main.qml`); relative `background=background.jpg`; installs system-wide to `/usr/share/sddm/themes` (requires sudo) |
+| SDDM | ✅ Fixed | Self-contained Qt Quick greeter (`Main.qml`); relative `background=background.jpg`; real `preview.jpg` shown in README; installs system-wide to `/usr/share/sddm/themes` (requires sudo) |
 | Rofi launcher | ✅ Works | Clean, self-contained, needs a keybind |
 | Icons | ✅ Works | YAMIS + per-app icon overrides |
 | Font | ✅ Automatic | JetBrainsMono Nerd Font Mono, downloaded at install time |
@@ -59,7 +63,7 @@ customization hooks** — not a redesign.
 
 | I want to change… | Edit this | Reload |
 |---|---|---|
-| Accent color | `.colors`, `gtk.css` ×2, Konsole, rofi, splash, scripts | re-run `deploy.sh` |
+| Accent color | `.colors`, `gtk.css` ×2, Konsole, rofi, splash, desktoptheme SVGs, scripts | re-run `deploy.sh` |
 | Window/button/view darkness | `color-schemes/*.colors` (`[Colors:*]`) | re-apply scheme |
 | Panel / taskbar look | `plasma/desktoptheme/.../widgets/panel-background.svgz` | restart plasmashell |
 | Window title bar / buttons | `aurorae/.../SpaceNeonPlasmaMinimalrc`, `decoration.svg`, button SVGs | KWin reconfigure |
@@ -89,7 +93,8 @@ The orange is repeated in **six** places. Change all of them or the theme looks 
 | `konsole/SpaceNeonPlasmaMinimal.colorscheme` | `Color1`, `Color1Intense` |
 | `rofi/config.rasi` | `orange: #ff6b00` |
 | `plasma/look-and-feel/*/contents/defaults`, `Splash.qml` | `AccentColor`, progress bar |
-| `install.sh` | hard-coded `255,107,0` in `kwriteconfig` calls |
+| `plasma/desktoptheme/SpaceNeonPlasmaMinimal/**/*.svg{,z}` | `.ColorScheme-*` CSS fallbacks and hard-coded accent shapes (`glowbar.svg`, meters, buttons, pager, tray icons) |
+| `install.sh`, `deploy.sh` | `255,107,0` in `kwriteconfig` / `sed` calls |
 
 The helper is shipped at `scripts/set-accent.sh`. It rewrites every hard-coded accent token
 in the theme files (leaving documentation alone) and reads the current accent from
@@ -115,9 +120,11 @@ Ideas worth shipping as built-in variants:
 - **Matrix** `#38FF8A` — terminal green
 - **Carbon** `#E5E5E5` — monochrome, zero color
 
-> `.svgz` widget files have no hard-coded orange (Plasma recolors them from the scheme), so the
-> accent script does not need to touch them. If you ever hard-code colors into an SVG, remember to
-> re-gzip it: `gunzip -c x.svgz > x.svg`, edit, then `gzip -9 -c x.svg > x.svgz`.
+> The script also discovers every `.svg`/`.svgz` under `plasma/desktoptheme/SpaceNeonPlasmaMinimal`
+> and `plasma/look-and-feel` that contains the outgoing accent, decompresses/edits/recompresses
+> `.svgz` files deterministically, and leaves documentation and preview bitmaps untouched.
+> Re-capture screenshots/previews if you want the README gallery and package previews to show
+> a non-Ember variant.
 
 ### 4.2 Tune the grayscale ladder
 
@@ -233,8 +240,9 @@ whole desktop recedes except the accent.
   `set-accent.sh`; the Ice variant is captured in `screenshots/accent-ice-splash.png`.
 - ✅ **Logo:** `images/logo_monochrome.png` + the 1 px ring already present. Keep the monochrome source so it works on
   black; a colored logo will fight the theme.
+- ✅ **Preview:** real Ember capture at `contents/previews/splash.png` (both the global and splash packages) and `screenshots/splash-ember.png` in the README.
 - **Extras:** a small stage label (`"Loading services…"`) or a version string at the bottom looks
-  intentional. Preview with `ksplashqml SpaceNeonSplash`.
+  intentional. Preview with `ksplashqml --test SpaceNeonSplash`.
 
 ### 4.9 Konsole
 
@@ -455,9 +463,10 @@ These turn a personal rice into a maintainable project:
 - **KDE Store / Pling** — upload the look-and-feel + desktop theme packages; this is where most
   users find KDE themes.
 - **AUR** — `space-neon-plasma-git` PKGBUILD (Arch/Manjaro audience is large for this aesthetic).
-- **README showcase** — ✅ 3 screenshots live in the repo: desktop (`preview.png`, replacing the
-  old placeholder), Rofi launcher (`screenshots/launcher.png`), and Konsole
-  (`screenshots/konsole.png`), plus the Ice splash preview. A short GIF of `install.sh` running
+- **README showcase** — ✅ full screenshot gallery lives in the repo: desktop (`preview.png`),
+  Rofi launcher (`screenshots/launcher.png`), Konsole (`screenshots/konsole.png`), SDDM login
+  (`sddm/.../preview.jpg`), default Ember splash (`screenshots/splash-ember.png`), and the Ice
+  accent splash (`screenshots/accent-ice-splash.png`). A short GIF of `install.sh` running
   would still help.
 - **Launch post** — r/unixporn, r/kde, KDE Discuss. Lead with the boot-to-desktop consistency and
   the "no blue fallback" detail; those are the differentiators.
@@ -471,10 +480,10 @@ These turn a personal rice into a maintainable project:
 |---|---|---|---|
 | **Now** | ✅ Done: fix `SpaceNeonOrange` → real scheme ID; finish SDDM; add Konsole colors | — | High (correctness) |
 | **Now** | Deduplicate assets, add `LICENSE`, align docs | 1 h | Medium |
-| **Next** | `scripts/set-accent.sh` + 3 accent variants; full palette audit | 4–6 h | High (signature feature) |
+| **Next** | ✅ `scripts/set-accent.sh` + 5 accent variants; palette audit (`svg`/`svgz` included) | — | High (signature feature) |
 | **Next** | ✅ `uninstall.sh` + `--backup` (backup helpers in `lib/common.sh`); remaining shared-lib extraction open | — | High (trust) |
 | **Next** | GTK/Kvantum/libadwaita extras + rofi powermenu | 4–6 h | Medium |
-| **Later** | `layout.js` default panel; Plymouth/GRUB themes; screenshots | 1–2 days | High (polish) |
+| **Later** | `layout.js` default panel; Plymouth/GRUB themes; ✅ screenshot/preview set | 1–2 days | High (polish) |
 | **Later** | CI, KDE Store/AUR packaging, pinned font version | 1–2 days | Medium (growth) |
 | **Later** | Light/high-contrast variants generated from one palette | 1–2 days | Medium (reach) |
 
@@ -496,8 +505,13 @@ These turn a personal rice into a maintainable project:
 - [x] Add `LICENSE` (GPL-3.0) and a `CHANGELOG.md`
 - [x] Bind `space-neon-launcher` to `Meta+Space`
   (desktop entry + `kglobalshortcutsrc` in `lib/common.sh`, called by both installers and cleaned up by `uninstall.sh`)
-- [x] Capture 3 screenshots for the README
-  (`preview.png` desktop, `screenshots/launcher.png`, `screenshots/konsole.png`)
+- [x] Capture real screenshots and previews for the README and theme packages
+  (`preview.png` desktop, `screenshots/launcher.png`, `screenshots/konsole.png`,
+  SDDM `preview.jpg`, Ember `screenshots/splash-ember.png`, and
+  `contents/previews/` assets in both look-and-feel packages; old placeholder previews removed)
+- [x] Remove the remaining Breeze-blue accent fallbacks from the desktop theme SVGs
+  (`busywidget.svg`, `glowbar.svg`, meters, buttons, pager, tray icons) and teach
+  `set-accent.sh` to rewrite `.svg`/`.svgz` assets
 
 ---
 

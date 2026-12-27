@@ -10,6 +10,7 @@ An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performan
 - **Deep space palette** — pitch black base, dark grays for UI elements, white for text legibility.
 - **Neon orange accents** — precise highlight colors for borders, buttons, and selections.
 - **Orange-only interaction states** — hover, selected items, task-manager buttons, radio controls, and scrollbars no longer fall back to blue.
+- **Complete theme previews** — real desktop, splash, and SDDM preview images ship with the theme; no placeholder preview art remains.
 - **Monochrome icons** — Yet Another Monochrome Icon Set (YAMIS) follows the Plasma foreground colour, keeping iconography grayscale.
 - **JetBrainsMono Nerd Font Mono** — applied comprehensively across Plasma (menu, toolbar, window titles, small fonts, fixed, general) and GTK.
 - **High-contrast checkbutton readability** — checkbox labels remain crisp white (`#F0F0F0`) on hover/selection while accentuating the indicator box.
@@ -25,6 +26,12 @@ An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performan
 ![Rofi launcher](screenshots/launcher.png)
 
 ![Konsole with the Space Neon palette](screenshots/konsole.png)
+
+![Space Neon SDDM login screen](sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/preview.jpg)
+
+Default Ember splash screen:
+
+![Space Neon Ember splash screen](screenshots/splash-ember.png)
 
 ## One-Line Quick Install
 
@@ -94,6 +101,8 @@ Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix
 | Aurorae window decoration (squircle) | `aurorae/themes/SpaceNeonPlasmaMinimal/` |
 | Plasma desktop theme, squircle UI & tray icons | `plasma/desktoptheme/SpaceNeonPlasmaMinimal/` |
 | Global look-and-feel theme | `plasma/look-and-feel/SpaceNeonPlasmaMinimal/` |
+| Splash screen package | `plasma/look-and-feel/SpaceNeonSplash/` |
+| Theme package previews | `plasma/look-and-feel/SpaceNeonPlasmaMinimal/contents/previews/`, `plasma/look-and-feel/SpaceNeonSplash/contents/previews/` |
 | Antigravity application icon | `icons/antigravity.svg` |
 | SDDM login theme | `sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/` |
 | 4K matching wallpaper | `wallpapers/space-neon-orange-nebula.jpg` |
@@ -121,6 +130,7 @@ space-neon-plasma/
 ├── screenshots/
 │   ├── launcher.png
 │   ├── konsole.png
+│   ├── splash-ember.png
 │   └── accent-ice-splash.png
 ├── color-schemes/
 │   └── SpaceNeonPlasmaMinimal.colors
@@ -131,7 +141,21 @@ space-neon-plasma/
 │   └── themes/SpaceNeonPlasmaMinimal/
 ├── plasma/
 │   ├── desktoptheme/SpaceNeonPlasmaMinimal/
-│   └── look-and-feel/SpaceNeonPlasmaMinimal/
+│   └── look-and-feel/
+│       ├── SpaceNeonPlasmaMinimal/
+│       │   ├── contents/
+│       │   │   ├── defaults
+│       │   │   ├── previews/
+│       │   │   │   ├── preview.png
+│       │   │   │   ├── fullscreenpreview.jpg
+│       │   │   │   └── splash.png
+│       │   │   └── splash/
+│       │   └── metadata.json
+│       └── SpaceNeonSplash/
+│           ├── contents/
+│           │   ├── previews/splash.png
+│           │   └── splash/
+│           └── metadata.json
 ├── konsole/
 │   └── SpaceNeonPlasmaMinimal.colorscheme
 └── sddm/
@@ -154,7 +178,7 @@ git remote add origin https://github.com/heli-toon/space-neon-plasma.git
 git push -u origin master
 ```
 
-Screenshots live at `preview.png` (desktop) and in `screenshots/` (launcher, Konsole, and the Ice accent splash). Update them whenever the theme changes.
+Screenshots live at `preview.png` (desktop) and in `screenshots/` (launcher, Konsole, Ember splash, and the Ice accent splash). The SDDM preview lives with the theme at `sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/preview.jpg`. Update them whenever the theme changes.
 
 ## License
 

@@ -43,6 +43,13 @@ TARGETS=(
     "deploy.sh"
 )
 
+# SVG/SVGZ fallbacks and hard-coded accent shapes live inside the Plasma theme
+# and look-and-feel packages. Discover them so new SVGs are covered too.
+SVG_ROOTS=(
+    "plasma/desktoptheme/SpaceNeonPlasmaMinimal"
+    "plasma/look-and-feel"
+)
+
 usage() {
     cat <<'EOF'
 Usage:
@@ -126,26 +133,89 @@ fi
 
 echo "Switching accent $label: #$old_hex ($old_rgb) -> #$hex_lower ($rgb)"
 updated=0
+
+target_new_hex() {
+    case "$1" in
+        sddm/*) printf '#%s\n' "$hex_upper" ;;
+        *)      printf '#%s\n' "$hex_lower" ;;
+    esac
+}
+
+# Check whether a target currently contains the outgoing accent. SVGZ files
+# are gzip-compressed and need to be inspected as text.
+has_old_accent() {
+    local rel="$1"
+    local file="$REPO_DIR/$rel"
+    case "$rel" in
+        *.svgz) gzip -dc "$file" | grep -iE "(#${old_hex}|${old_rgb})" >/dev/null ;;
+        *)      grep -qiE "(#${old_hex}|${old_rgb})" "$file" ;;
+    esac
+}
+
+update_file() {
+    local rel="$1"
+    local file="$REPO_DIR/$rel"
+    local new_hex
+    new_hex="$(target_new_hex "$rel")"
+    case "$rel" in
+        *.svgz)
+            local tmp
+            tmp="$(mktemp)"
+            if ! gzip -dc "$file" > "$tmp"; then
+                rm -f "$tmp"
+                echo "Error: could not decompress $rel" >&2
+                return 1
+            fi
+            sed -i -e "s/${old_rgb}/${rgb}/g" -e "s/#${old_hex}/${new_hex}/gI" "$tmp"
+            if gzip -n -9 -c "$tmp" > "$file.tmp"; then
+                mv "$file.tmp" "$file"
+            else
+                rm -f "$file.tmp" "$tmp"
+                echo "Error: could not compress $rel" >&2
+                return 1
+            fi
+            rm -f "$tmp"
+            echo "  updated: $rel"
+            ;;
+        *)
+            sed -i -e "s/${old_rgb}/${rgb}/g" -e "s/#${old_hex}/${new_hex}/gI" "$file"
+            echo "  updated: $rel"
+            ;;
+    esac
+}
+
 for rel in "${TARGETS[@]}"; do
     file="$REPO_DIR/$rel"
     if [[ ! -f "$file" ]]; then
         echo "  warning: missing file, skipped: $rel" >&2
         continue
     fi
-    if ! grep -qiE "(#${old_hex}|${old_rgb})" "$file"; then
+    if ! has_old_accent "$rel"; then
         continue
     fi
     if $DRY_RUN; then
         echo "  would update: $rel"
     else
-        case "$rel" in
-            sddm/*) new_hex="#${hex_upper}" ;;
-            *)      new_hex="#${hex_lower}" ;;
-        esac
-        sed -i -e "s/${old_rgb}/${rgb}/g" -e "s/#${old_hex}/${new_hex}/gI" "$file"
-        echo "  updated: $rel"
+        update_file "$rel"
     fi
     updated=$((updated + 1))
+done
+
+for root in "${SVG_ROOTS[@]}"; do
+    root_dir="$REPO_DIR/$root"
+    [[ -d "$root_dir" ]] || continue
+    while IFS= read -r -d '' file; do
+        rel="${file#"$REPO_DIR/"}"
+        if ! has_old_accent "$rel"; then
+            continue
+        fi
+        if $DRY_RUN; then
+            echo "  would update: $rel"
+        else
+            update_file "$rel"
+        fi
+        updated=$((updated + 1))
+    done < <(find "$root_dir" -type f \( -name '*.svg' -o -name '*.svgz' \) -print0 | sort -z)
 done
 
 if $DRY_RUN; then

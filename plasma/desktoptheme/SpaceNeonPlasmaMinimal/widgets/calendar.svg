@@ -9,8 +9,8 @@
         stop-color:#eff0f1;
       }
       .ColorScheme-Highlight {
-        color:#3daee9;
-        stop-color:#3daee9;
+        color:#ff6b00;
+        stop-color:#ff6b00;
       }
       .ColorScheme-ViewText {
         color:#31363b;
@@ -21,12 +21,12 @@
         stop-color:#fcfcfc;
       }
       .ColorScheme-ViewHover {
-        color:#93cee9;
-        stop-color:#93cee9;
+        color:#ff6b00;
+        stop-color:#ff6b00;
       }
       .ColorScheme-ViewFocus{
-        color:#3daee9;
-        stop-color:#3daee9;
+        color:#ff6b00;
+        stop-color:#ff6b00;
       }
       .ColorScheme-ButtonText {
         color:#31363b;
@@ -37,15 +37,15 @@
         stop-color:#eff0f1;
       }
       .ColorScheme-ButtonHover {
-        color:#93cee9;
-        stop-color:#93cee9;
+        color:#ff6b00;
+        stop-color:#ff6b00;
       }
       .ColorScheme-ButtonFocus{
-        color:#3daee9;
-        stop-color:#3daee9;
+        color:#ff6b00;
+        stop-color:#ff6b00;
       }</style>
  </defs>
  <g transform="translate(0 -904.36)">
-  <path id="event" class="ColorScheme-Highlight" d="m30 918.36-16 16h16z" fill="#4285f4"/>
+  <path id="event" class="ColorScheme-Highlight" d="m30 918.36-16 16h16z" fill="#ff6b00"/>
  </g>
 </svg>

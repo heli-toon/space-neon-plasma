@@ -37,9 +37,9 @@
        originy="0"
        spacingx="1"
        spacingy="1"
-       empcolor="#0099e5"
+       empcolor="#ff6b00"
        empopacity="0.30196078"
-       color="#0099e5"
+       color="#ff6b00"
        opacity="0.14901961"
        empspacing="5"
        dotted="false"
@@ -64,10 +64,10 @@
         color:#fcfcfc;
       }
       .ColorScheme-ViewHover {
-        color:#3daee9;
+        color:#ff6b00;
       }
       .ColorScheme-ViewFocus{
-        color:#3daee9;
+        color:#ff6b00;
       }
       .ColorScheme-ButtonText {
         color:#31363b;
@@ -76,10 +76,10 @@
         color:#eff0f1;
       }
       .ColorScheme-ButtonHover {
-        color:#3daee9;
+        color:#ff6b00;
       }
       .ColorScheme-ButtonFocus{
-        color:#3daee9;
+        color:#ff6b00;
       }</style>
   </defs>
   <rect

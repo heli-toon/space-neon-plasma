@@ -16,13 +16,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic `Meta+Space` binding for `space-neon-launcher` on install/deploy
   (via `X-KDE-Shortcuts`, `kglobalshortcutsrc`, and a Plasma 5 `kglobalaccel5`
   reload), with cleanup in `uninstall.sh`.
-- Real README screenshots: desktop (`preview.png`), Rofi launcher
-  (`screenshots/launcher.png`), and Konsole (`screenshots/konsole.png`).
+- Real README screenshots: refreshed desktop (`preview.png`), Rofi launcher
+  (`screenshots/launcher.png`), Konsole (`screenshots/konsole.png`), the SDDM
+  login preview (`sddm/.../preview.jpg`), and the default Ember splash
+  (`screenshots/splash-ember.png`).
+- Real look-and-feel previews in `contents/previews/`: `preview.png`,
+  `fullscreenpreview.jpg`, and `splash.png` for `SpaceNeonPlasmaMinimal`, plus
+  `splash.png` for `SpaceNeonSplash` (the old stale root `previews/`
+  placeholders were removed).
 
 ### Changed
 
 - Replaced the placeholder `preview.png` with a real desktop screenshot and
   documented the automatic launcher shortcut in README and INSTALL.
+- `scripts/set-accent.sh` now discovers and rewrites accent-bearing `.svg` and
+  deterministic `.svgz` files under the desktop theme and look-and-feel
+  packages (decompressing/editing/recompressing `.svgz`), in addition to the
+  text targets; documentation and preview bitmaps are left untouched.
+- `install.sh` and `deploy.sh` remove the previous copied theme/look-and-feel
+  directory before copying, so stale files (like the old placeholder previews)
+  do not linger in live installs.
 - Deduplicated icon assets: removed the extra copies of the Free Download
   Manager and KDE Plasma logo icons; the installers copy the single
   `icons/start-here-kde.svg` to the `start-here`, `start-here-kde`, and `kde`
@@ -32,6 +45,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   copies) from ~600 KB to ~50 KB by removing the twelve duplicate copies of the
   same glyph path, and removed the unused `splash/images/logo.svg` files.
 - Updated the README license section from MIT to GPL-3.0-or-later.
+
+### Fixed
+
+- Removed the remaining Breeze-blue accent fallbacks from the desktop theme
+  SVGs: `busywidget.svg` busy indicator, `glowbar.svg` show-desktop edge glow,
+  bar meters (now `currentColor`/`.ColorScheme-Highlight`), buttons, pager,
+  and tray/document icons now follow the single orange accent.
+- The System Monitor usage/memory bars now use the orange accent instead of
+  the old blue sensor colours in the default desktop layout.
 
 ## [1.0.0] - 2026-12-25
 
