@@ -1,3 +1,28 @@
 #!/usr/bin/env bash
 
-exec rofi -show drun -show-icons -config "$HOME/.config/rofi/config.rasi"
+rofi_bin=""
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] && command -v rofi-wayland >/dev/null 2>&1; then
+    rofi_bin="rofi-wayland"
+elif command -v rofi >/dev/null 2>&1; then
+    rofi_bin="rofi"
+elif command -v rofi-wayland >/dev/null 2>&1; then
+    rofi_bin="rofi-wayland"
+fi
+
+if [ -z "$rofi_bin" ]; then
+    msg="Rofi is not installed. Install it (e.g. 'sudo apt install rofi') to use Space Neon Launcher."
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Space Neon Launcher" -i system-search "Rofi not found" "$msg"
+    elif command -v kdialog >/dev/null 2>&1; then
+        kdialog --sorry "$msg"
+    fi
+    printf '%s\n' "$msg" >&2
+    exit 1
+fi
+
+config_path="$HOME/.config/rofi/config.rasi"
+if [ -f "$config_path" ]; then
+    exec "$rofi_bin" -show drun -show-icons -config "$config_path"
+else
+    exec "$rofi_bin" -show drun -show-icons
+fi

@@ -5,21 +5,22 @@
 > This document is about (a) fixing the loose ends and (b) the customizations that give the
 > most visual return for the least effort.
 
-> **Completion audit (2026-12-27):** Checked against the repository.
-> Already in place: color scheme, Plasma desktop theme, GTK 3/4 CSS, Rofi launcher and config,
-> automatic `Meta+Space` shortcut binding for `space-neon-launcher`, README showcase
-> (desktop, launcher, Konsole, SDDM preview, Ember splash, Ice splash),
-> real look-and-feel preview assets (`contents/previews/` in both the global and splash packages),
-> YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings sync),
-> the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming
-> ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained
-> Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette, `--backup`
-> with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB KDE/Plasma
-> logo), an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`, and an accent
-> audit that removed Breeze-blue SVG fallbacks (including `busywidget.svg`, `glowbar.svg`, and
-> the meter widgets) with `set-accent.sh` now rewriting `.svg`/`.svgz` assets too.
-> Still open: the unfixed P0–P3 items in §5 (install/deploy drift, Night Color reset,
-> Aurorae testing, wallpaper repo size, and the remaining customization ideas).
+> **Completion audit (2026-12-31):** Checked against the repository.
+> Core desktop theming is now settled and working as intended: color scheme, Plasma desktop
+> theme, GTK 3/4 CSS, Rofi launcher (`Meta+Space`, `StartupNotify=false`, Wayland/missing-binary
+> guard, and installer check), README showcase (desktop, launcher, Konsole, SDDM preview, Ember
+> splash, Ice splash), real look-and-feel preview assets (`contents/previews/` in both the global
+> and splash packages), YAMIS per-app icon overrides, automatic per-user font install
+> (Fontconfig/GTK/GSettings sync), the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent
+> display naming ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a
+> self-contained Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette,
+> `--backup` with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB
+> KDE/Plasma logo), an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`, and
+> an accent audit that removed Breeze-blue SVG fallbacks (including `busywidget.svg`, `glowbar.svg`,
+> and the meter widgets) with `set-accent.sh` now rewriting `.svg`/`.svgz` assets too.
+> Remaining items in §5 and §8 are optional maintenance and future polish (install/deploy
+> deduplication, Night Color handling, Aurorae testing, wallpaper repo size, and extra app
+> theming).
 
 ---
 
@@ -35,7 +36,7 @@
 | GTK 3 / GTK 4 CSS | ✅ Works | GTK 4 / libadwaita only partially respects it |
 | Konsole | ✅ Complete | Full 16-color ANSI palette with intense variants |
 | SDDM | ✅ Fixed | Self-contained Qt Quick greeter (`Main.qml`); relative `background=background.jpg`; real `preview.jpg` shown in README; installs system-wide to `/usr/share/sddm/themes` (requires sudo) |
-| Rofi launcher | ✅ Works | Clean, self-contained, needs a keybind |
+| Rofi launcher | ✅ Works | Clean, self-contained, `Meta+Space` bound, `StartupNotify=false` (requires `rofi` package) |
 | Icons | ✅ Works | YAMIS + per-app icon overrides |
 | Font | ✅ Automatic | JetBrainsMono Nerd Font Mono, downloaded at install time |
 | Install scripts | ⚠️ Diverging | `install.sh` and `deploy.sh` are near-duplicates that drift |
@@ -359,13 +360,17 @@ preview.jpg       # KCM screenshot
 
 ### 4.11 Rofi launcher
 
-- ✅ **Shortcut:** `install.sh` / `deploy.sh` bind `space-neon-launcher` to `Meta+Space` via
-  `rofi/space-neon-launcher.desktop` (`X-KDE-Shortcuts=Meta+Space`) plus a
+- ✅ **Shortcut & launch behavior:** `install.sh` / `deploy.sh` bind `space-neon-launcher` to
+  `Meta+Space` via `rofi/space-neon-launcher.desktop` (`X-KDE-Shortcuts=Meta+Space`,
+  `StartupNotify=false` so Plasma does not flash a taskbar entry) plus a
   `[space-neon-launcher.desktop]` entry in `~/.config/kglobalshortcutsrc`; Plasma 5 reloads
   `kglobalaccel5`, Plasma 6 picks it up on login. Rebind or clear it in
   **System Settings → Shortcuts**. (`Alt+Space` is usually KRunner; either is fine.)
-- **Wayland:** stock `rofi` runs through XWayland. For native layer-shell positioning/blur use
-  `rofi-wayland` and change the launcher’s `exec rofi` accordingly.
+- **Wayland & missing binary guard:** `rofi/space-neon-launcher` automatically prefers
+  `rofi-wayland` on Wayland sessions when installed, falls back to `rofi` (or default config if
+  `~/.config/rofi/config.rasi` is missing), and shows a desktop notification if neither `rofi` nor
+  `rofi-wayland` is installed (e.g. `sudo apt install rofi`). Both `install.sh` and `deploy.sh`
+  also warn if `rofi` is missing.
 - Add modes worth having:
   - `powermenu` — lock / logout / suspend / reboot / shutdown via `loginctl` and `systemctl`
   - `clipboard` — `greenclip` or `cliphist`
@@ -425,6 +430,7 @@ changes shape between stages.
 |---|---|---|
 | **P0** | ✅ Fixed: SDDM theme had no `Main.qml`; background path pointed to `/usr/share/sddm/themes/SpaceNeon/`; installed to `~/.local/share/sddm/themes` | Added self-contained QML greeter, relative `background=background.jpg`, system-wide install via `sudo` with font sync, and updated docs/test command (see 4.10) |
 | **P0** | ✅ Fixed: `contents/defaults` now sets `ColorScheme=SpaceNeonPlasmaMinimal` | Also updated the same key in `desktoptheme/colors` |
+| **P0** | ✅ Fixed: Rofi launcher flashed in taskbar and closed when `rofi` was missing | Added `StartupNotify=false` to `rofi/space-neon-launcher.desktop`, `rofi-wayland`/missing-binary notification guard in `rofi/space-neon-launcher`, and missing-`rofi` warning in `install.sh`/`deploy.sh` |
 | **P1** | ✅ Fixed: Konsole scheme now has the full 16-color ANSI palette with intense variants | See 4.9 |
 | **P1** | `install.sh` and `deploy.sh` drift (warnings, YAMIS guard, output) | Extract `lib/common.sh`; keep only remote bootstrap vs local in each entrypoint |
 | **P1** | ✅ Fixed: `--backup` snapshots managed files to `~/.local/share/space-neon-backup/<date>/`; `uninstall.sh` restores the newest backup or removes theme files | Backup helpers live in `lib/common.sh`; preview with `./uninstall.sh --dry-run` |
@@ -478,8 +484,8 @@ These turn a personal rice into a maintainable project:
 
 | When | Work | Effort | Impact |
 |---|---|---|---|
-| **Now** | ✅ Done: fix `SpaceNeonOrange` → real scheme ID; finish SDDM; add Konsole colors | — | High (correctness) |
-| **Now** | Deduplicate assets, add `LICENSE`, align docs | 1 h | Medium |
+| **Now** | ✅ Done: fix `SpaceNeonOrange` → real scheme ID; finish SDDM; add Konsole colors; fix Rofi launcher | — | High (correctness) |
+| **Now** | ✅ Done: deduplicate assets, add `LICENSE`, align docs | — | Medium |
 | **Next** | ✅ `scripts/set-accent.sh` + 5 accent variants; palette audit (`svg`/`svgz` included) | — | High (signature feature) |
 | **Next** | ✅ `uninstall.sh` + `--backup` (backup helpers in `lib/common.sh`); remaining shared-lib extraction open | — | High (trust) |
 | **Next** | GTK/Kvantum/libadwaita extras + rofi powermenu | 4–6 h | Medium |

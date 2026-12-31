@@ -224,6 +224,9 @@ fi
 [ -f "$SCRIPT_DIR/rofi/space-neon-launcher" ] && install -m 755 "$SCRIPT_DIR/rofi/space-neon-launcher" "$BIN_DIR/space-neon-launcher"
 [ -f "$SCRIPT_DIR/rofi/space-neon-launcher.desktop" ] && cp -f "$SCRIPT_DIR/rofi/space-neon-launcher.desktop" "$APPLICATIONS_DIR/"
 space_neon_bind_launcher_shortcut
+if ! command -v rofi >/dev/null 2>&1 && ! command -v rofi-wayland >/dev/null 2>&1; then
+    echo "  Warning: rofi is not installed; Meta+Space launcher will not open until you install rofi (e.g. sudo apt install rofi)"
+fi
 
 # Antigravity & Start Menu icon installation
 if [ -f "$SCRIPT_DIR/icons/antigravity.svg" ]; then
