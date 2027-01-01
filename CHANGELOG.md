@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rofi launcher now uses a strictly neutral, deeper black palette (`#000000`
+  window, `#0A0A0A`/`#111111` rows) so the blue-tinted dark grays no longer
+  read as dark blue, with 18px rounded window corners to match the theme.
 - Replaced the placeholder `preview.png` with a real desktop screenshot and
   documented the automatic launcher shortcut in README and INSTALL.
 - `scripts/set-accent.sh` now discovers and rewrites accent-bearing `.svg` and

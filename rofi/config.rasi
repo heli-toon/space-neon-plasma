@@ -13,13 +13,13 @@ configuration {
 }
 
 * {
-    background: #070708;
-    panel: #0d0d10;
-    panel-alt: #131317;
+    background: #000000;
+    panel: #0a0a0a;
+    panel-alt: #111111;
     foreground: #f0f0f0;
-    muted: #8c8c90;
+    muted: #8a8a8a;
     orange: #ff6b00;
-    border: #28282d;
+    border: #262626;
     transparent: #00000000;
 }
 
@@ -30,7 +30,7 @@ window {
     background-color: @background;
     border: 2px;
     border-color: @orange;
-    border-radius: 0px;
+    border-radius: 18px;
     padding: 14px;
 }
 

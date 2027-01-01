@@ -8,7 +8,7 @@
 > **Completion audit (2026-12-31):** Checked against the repository.
 > Core desktop theming is now settled and working as intended: color scheme, Plasma desktop
 > theme, GTK 3/4 CSS, Rofi launcher (`Meta+Space`, `StartupNotify=false`, Wayland/missing-binary
-> guard, and installer check), README showcase (desktop, launcher, Konsole, SDDM preview, Ember
+> guard, installer check, and neutral pure-black palette), README showcase (desktop, launcher, Konsole, SDDM preview, Ember
 > splash, Ice splash), real look-and-feel preview assets (`contents/previews/` in both the global
 > and splash packages), YAMIS per-app icon overrides, automatic per-user font install
 > (Fontconfig/GTK/GSettings sync), the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent
