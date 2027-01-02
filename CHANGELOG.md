@@ -24,8 +24,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `fullscreenpreview.jpg`, and `splash.png` for `SpaceNeonPlasmaMinimal`, plus
   `splash.png` for `SpaceNeonSplash` (the old stale root `previews/`
   placeholders were removed).
+- Optional Plasma 6 "accent from wallpaper" support via
+  `--accent-from-wallpaper` (off by default, preserving the fixed orange
+  accent).
+- Interactive rofi package installation: if `rofi`/`rofi-wayland` is missing,
+  the installer now asks whether to install the `rofi` package, with
+  `--install-rofi` and `--no-rofi` overrides for non-interactive runs.
 
 ### Changed
+
+- `install.sh` and `deploy.sh` are now thin entrypoints over one shared
+  implementation in `lib/common.sh` (remote bootstrap vs local invocation), so
+  installer logic, flags, warnings, and KDE config writes can no longer drift.
+- `scripts/set-accent.sh` now rewrites the accent tokens in `lib/common.sh`
+  instead of the two installer entrypoints.
 
 - Rofi launcher now uses a strictly neutral, deeper black palette (`#000000`
   window, `#0A0A0A`/`#111111` rows) so the blue-tinted dark grays no longer
@@ -55,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SVGs: `busywidget.svg` busy indicator, `glowbar.svg` show-desktop edge glow,
   bar meters (now `currentColor`/`.ColorScheme-Highlight`), buttons, pager,
   and tray/document icons now follow the single orange accent.
+- `deploy.sh` now shares the same KDE config fallback warning and behavior as
+  `install.sh` because both run the shared installer core.
 - The System Monitor usage/memory bars now use the orange accent instead of
   the old blue sensor colours in the default desktop layout.
 

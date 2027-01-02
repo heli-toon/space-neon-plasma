@@ -39,8 +39,7 @@ TARGETS=(
     "konsole/SpaceNeonPlasmaMinimal.colorscheme"
     "rofi/config.rasi"
     "sddm/SpaceNeonSDDM/themes/SpaceNeonPlasmaMinimal/Main.qml"
-    "install.sh"
-    "deploy.sh"
+    "lib/common.sh"
 )
 
 # SVG/SVGZ fallbacks and hard-coded accent shapes live inside the Plasma theme

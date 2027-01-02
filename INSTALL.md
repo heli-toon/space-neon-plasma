@@ -44,7 +44,19 @@ chmod +x install.sh
    ```bash
    ./deploy.sh
    ```
-   Both scripts do the same core work — `deploy.sh` is the quieter, local-only version meant for repeat use on a machine you already set up once.
+   Both scripts do the same core work through the shared implementation in `lib/common.sh` — `deploy.sh` is the quieter, local-only entrypoint meant for repeat use on a machine you already set up once.
+
+### Options
+
+`install.sh` and `deploy.sh` accept the same options:
+
+```bash
+./install.sh --backup                  # snapshot files before changing them
+./install.sh --force-gtk               # deploy GTK CSS outside a KDE session
+./install.sh --accent-from-wallpaper   # enable Plasma 6 accent-from-wallpaper (off by default)
+./install.sh --install-rofi            # install the rofi package if missing, without asking
+./install.sh --no-rofi                 # don't prompt about rofi; only warn if missing
+```
 
 ### Backups
 
@@ -67,9 +79,10 @@ Backups go to `~/.local/share/space-neon-backup/<date>/` and include a `manifest
 | 1 | Creates `~/.local/share/color-schemes`, `~/.config/gtk-3.0`, `~/.config/gtk-4.0`, `~/.local/share/konsole`, `~/.local/share/plasma/desktoptheme` if missing |
 | 2 | Copies `SpaceNeonPlasmaMinimal.colors`, `gtk.css` (x2), the Konsole scheme, Aurorae window decoration, and the Plasma theme metadata into those folders |
 | 3 | Installs `JetBrainsMono Nerd Font Mono` into `~/.local/share/fonts` if it is missing, adds a Fontconfig alias for `sans-serif`/`serif`/`monospace`, and sets the KDE, GTK, and GSettings font keys (including `toolBarFont`, `menuFont`, `smallFont`, `smallestReadableFont`, and active/inactive window-title fonts) |
-| 4 | Runs `kwriteconfig6`/`kwriteconfig5` to set the KDE color scheme to `SpaceNeonPlasmaMinimal` and the Aurorae window decoration to `SpaceNeonPlasmaMinimal` |
-| 5 | Reloads KWin and refreshes Plasma via `qdbus6`/`qdbus` so borders and fonts update without a logout |
-| 6 | Installs the Space Neon SDDM theme to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` using `sudo` when available, and copies the greeter font to `/usr/local/share/fonts/` |
+| 4 | Runs `kwriteconfig6`/`kwriteconfig5` to set the KDE color scheme to `SpaceNeonPlasmaMinimal` and the Aurorae window decoration to `SpaceNeonPlasmaMinimal`; `accentColorFromWallpaper` is set to `false` unless `--accent-from-wallpaper` is passed |
+| 5 | Installs the Space Neon SDDM theme to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` using `sudo` when available, and copies the greeter font to `/usr/local/share/fonts/` |
+| 6 | If `rofi` (or `rofi-wayland`) is missing, asks whether to install the `rofi` package before continuing, then binds `space-neon-launcher` to `Meta+Space` |
+| 7 | Reloads KWin and refreshes Plasma via `qdbus6`/`qdbus` so borders and fonts update without a logout |
 
 Everything else lands in your `$HOME`. The only system-wide writes are the SDDM login theme and its font; the script uses `sudo` when run from an interactive terminal. If `sudo` is unavailable, no system files are touched and the script prints the exact copy commands to run manually.
 
@@ -92,7 +105,8 @@ The script sets the **color scheme** automatically, but a few pieces are opt-in 
    System Settings → **Startup and Shutdown → Login Screen (SDDM)** → select **Space Neon Plasma Minimal**. If it is not listed, confirm the theme folder exists at `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (SDDM does not read `~/.local/share/sddm/themes`).
 
 5. **Rofi launcher (optional):**
-   Install `rofi` through your distro package manager. The installer binds `space-neon-launcher` to `Meta+Space`; on Plasma 6, log out and back in if the shortcut is not active yet. You can rebind or remove it in System Settings → **Shortcuts**.
+   During install, if `rofi` is missing the script asks whether to install the `rofi` package for you (answer `y` to install, or pass `--install-rofi`/`--no-rofi` for non-interactive runs). The installer binds `space-neon-launcher` to `Meta+Space`; on Plasma 6, log out and back in if the shortcut is not active yet. You can rebind or remove it in System Settings → **Shortcuts**.
+   To use Plasma 6's **Accent color from wallpaper** instead of the fixed orange, re-run with `--accent-from-wallpaper` (off by default).
 
 6. **Go ultra-minimal (optional):**
    - Right-click the Plasma panel → **Enter Edit Mode** → set panel to **Auto-Hide**, remove default widgets you don't need.

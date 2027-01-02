@@ -5,22 +5,24 @@
 > This document is about (a) fixing the loose ends and (b) the customizations that give the
 > most visual return for the least effort.
 
-> **Completion audit (2026-12-31):** Checked against the repository.
+> **Completion audit (2027-01-02):** Checked against the repository.
 > Core desktop theming is now settled and working as intended: color scheme, Plasma desktop
 > theme, GTK 3/4 CSS, Rofi launcher (`Meta+Space`, `StartupNotify=false`, Wayland/missing-binary
-> guard, installer check, and neutral pure-black palette), README showcase (desktop, launcher, Konsole, SDDM preview, Ember
-> splash, Ice splash), real look-and-feel preview assets (`contents/previews/` in both the global
-> and splash packages), YAMIS per-app icon overrides, automatic per-user font install
-> (Fontconfig/GTK/GSettings sync), the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent
-> display naming ("Space Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a
-> self-contained Qt Quick SDDM login theme (see §4.10), the darker button/titlebar palette,
-> `--backup` with `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB
-> KDE/Plasma logo), an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`, and
-> an accent audit that removed Breeze-blue SVG fallbacks (including `busywidget.svg`, `glowbar.svg`,
-> and the meter widgets) with `set-accent.sh` now rewriting `.svg`/`.svgz` assets too.
-> Remaining items in §5 and §8 are optional maintenance and future polish (install/deploy
-> deduplication, Night Color handling, Aurorae testing, wallpaper repo size, and extra app
-> theming).
+> guard, interactive `rofi` package install prompt, and neutral pure-black palette), README
+> showcase (desktop, launcher, Konsole, SDDM preview, Ember splash, Ice splash), real
+> look-and-feel preview assets (`contents/previews/` in both the global and splash packages),
+> YAMIS per-app icon overrides, automatic per-user font install (Fontconfig/GTK/GSettings
+> sync), the `SpaceNeonPlasmaMinimal` scheme reference fix, consistent display naming ("Space
+> Neon Plasma Minimal"), the full Konsole 16-color ANSI palette, a self-contained Qt Quick
+> SDDM login theme (see §4.10), the darker button/titlebar palette, `--backup` with
+> `uninstall.sh`, deduplicated icon assets (single source per icon, ~50 KB KDE/Plasma logo),
+> an aligned GPL-3.0-or-later license with `LICENSE` and `CHANGELOG.md`, an accent audit that
+> removed Breeze-blue SVG fallbacks (including `busywidget.svg`, `glowbar.svg`, and the meter
+> widgets) with `set-accent.sh` now rewriting `.svg`/`.svgz` assets too, one shared
+> install/deploy core in `lib/common.sh` (so `install.sh` and `deploy.sh` can no longer drift),
+> and optional Plasma 6 accent-from-wallpaper support via `--accent-from-wallpaper` (off by
+> default). Remaining items in §5 and §8 are optional maintenance and future polish (Night
+> Color handling, Aurorae testing, wallpaper repo size, and extra app theming).
 
 ---
 
@@ -36,10 +38,11 @@
 | GTK 3 / GTK 4 CSS | ✅ Works | GTK 4 / libadwaita only partially respects it |
 | Konsole | ✅ Complete | Full 16-color ANSI palette with intense variants |
 | SDDM | ✅ Fixed | Self-contained Qt Quick greeter (`Main.qml`); relative `background=background.jpg`; real `preview.jpg` shown in README; installs system-wide to `/usr/share/sddm/themes` (requires sudo) |
-| Rofi launcher | ✅ Works | Clean, self-contained, `Meta+Space` bound, `StartupNotify=false` (requires `rofi` package) |
+| Rofi launcher | ✅ Works | Clean, self-contained, `Meta+Space` bound, `StartupNotify=false`; installer asks before installing the missing `rofi` package |
+| Accent from wallpaper | ✅ Optional | `--accent-from-wallpaper` enables the Plasma 6 setting; off by default to keep the fixed orange identity |
 | Icons | ✅ Works | YAMIS + per-app icon overrides |
 | Font | ✅ Automatic | JetBrainsMono Nerd Font Mono, downloaded at install time |
-| Install scripts | ⚠️ Diverging | `install.sh` and `deploy.sh` are near-duplicates that drift |
+| Install scripts | ✅ Unified | `install.sh` (remote bootstrap) and `deploy.sh` (local) are thin wrappers over `space_neon_install_main` in `lib/common.sh` |
 | Uninstall / backups | ✅ Works | `--backup` snapshot to `~/.local/share/space-neon-backup/`; `uninstall.sh` restores latest and removes theme files |
 | Licensing | ✅ Consistent | README and metadata use GPL-3.0-or-later; `LICENSE` added |
 | Repo hygiene | ⚠️ Partial | Icons deduplicated; 13 MB of wallpapers still in-repo |
@@ -65,11 +68,12 @@ customization hooks** — not a redesign.
 | I want to change… | Edit this | Reload |
 |---|---|---|
 | Accent color | `.colors`, `gtk.css` ×2, Konsole, rofi, splash, desktoptheme SVGs, scripts | re-run `deploy.sh` |
+| Accent from wallpaper (Plasma 6) | `--accent-from-wallpaper` flag in `lib/common.sh` (`accentColorFromWallpaper`) | re-run `deploy.sh --accent-from-wallpaper` |
 | Window/button/view darkness | `color-schemes/*.colors` (`[Colors:*]`) | re-apply scheme |
 | Panel / taskbar look | `plasma/desktoptheme/.../widgets/panel-background.svgz` | restart plasmashell |
 | Window title bar / buttons | `aurorae/.../SpaceNeonPlasmaMinimalrc`, `decoration.svg`, button SVGs | KWin reconfigure |
 | Corners (squircle ↔ sharp) | `gtk.css` radius, Aurorae SVG paths, panel SVG | app restart / KWin |
-| Font & sizes | `FONT_*` vars in `install.sh`, `gtk.css`, Konsole profile | logout |
+| Font & sizes | `FONT_*` vars in `lib/common.sh`, `gtk.css`, Konsole profile | logout |
 | Icons | `kdeglobals [Icons] Theme`, `icons/` overrides | `kbuildsycoca6` |
 | Wallpaper | `wallpapers/`, installer, Plasma settings | instant |
 | Splash text/logo/colors | `plasma/look-and-feel/SpaceNeonSplash/contents/splash/Splash.qml` | `ksplashqml` |
@@ -95,7 +99,7 @@ The orange is repeated in **six** places. Change all of them or the theme looks 
 | `rofi/config.rasi` | `orange: #ff6b00` |
 | `plasma/look-and-feel/*/contents/defaults`, `Splash.qml` | `AccentColor`, progress bar |
 | `plasma/desktoptheme/SpaceNeonPlasmaMinimal/**/*.svg{,z}` | `.ColorScheme-*` CSS fallbacks and hard-coded accent shapes (`glowbar.svg`, meters, buttons, pager, tray icons) |
-| `install.sh`, `deploy.sh` | `255,107,0` in `kwriteconfig` / `sed` calls |
+| `lib/common.sh` | `255,107,0` in `kwriteconfig` / `sed` calls |
 
 The helper is shipped at `scripts/set-accent.sh`. It rewrites every hard-coded accent token
 in the theme files (leaving documentation alone) and reads the current accent from
@@ -112,6 +116,10 @@ scripts/set-accent.sh --dry-run ice
 ```
 
 Re-run `./deploy.sh` afterwards to apply the new accent to the desktop.
+
+If you prefer Plasma 6 to derive the accent from your wallpaper instead of the fixed orange,
+run `./deploy.sh --accent-from-wallpaper`. It is opt-in and off by default, so the one-accent
+design contract stays the default behavior.
 
 Ideas worth shipping as built-in variants:
 
@@ -189,8 +197,8 @@ whole desktop recedes except the accent.
 
 ### 4.5 Typography
 
-- ✅ Family and sizes live in `FONT_FAMILY`, `FONT_VALUE`, `FONT_TOOLBAR`, `FONT_SMALL` at the top of
-  `install.sh` and `deploy.sh`, and the font is installed automatically per-user. Change once, redeploy.
+- ✅ Family and sizes live in `FONT_FAMILY`, `FONT_VALUE`, `FONT_TOOLBAR`, `FONT_SMALL` in
+  `lib/common.sh`, and the font is installed automatically per-user. Change once, redeploy.
 - The current ladder is 10 pt general, 9 pt toolbar, 8 pt small. A common minimal setup is
   10 / 9 / 8.5; going below 8 hurts legibility on 1080p.
 - **Font alternatives** with the same Nerd Font coverage: `FiraCode Nerd Font Mono`,
@@ -371,6 +379,10 @@ preview.jpg       # KCM screenshot
   `~/.config/rofi/config.rasi` is missing), and shows a desktop notification if neither `rofi` nor
   `rofi-wayland` is installed (e.g. `sudo apt install rofi`). Both `install.sh` and `deploy.sh`
   also warn if `rofi` is missing.
+- ✅ **Package install prompt:** if `rofi` is missing, the installer asks whether to install the
+  `rofi` package before continuing (using the detected `apt`/`dnf`/`pacman`/`zypper`/`apk`/
+  `eopkg`/`xbps` package manager). Use `--install-rofi` to install without asking or
+  `--no-rofi` to skip the prompt in non-interactive runs.
 - Add modes worth having:
   - `powermenu` — lock / logout / suspend / reboot / shutdown via `loginctl` and `systemctl`
   - `clipboard` — `greenclip` or `cliphist`
@@ -430,9 +442,10 @@ changes shape between stages.
 |---|---|---|
 | **P0** | ✅ Fixed: SDDM theme had no `Main.qml`; background path pointed to `/usr/share/sddm/themes/SpaceNeon/`; installed to `~/.local/share/sddm/themes` | Added self-contained QML greeter, relative `background=background.jpg`, system-wide install via `sudo` with font sync, and updated docs/test command (see 4.10) |
 | **P0** | ✅ Fixed: `contents/defaults` now sets `ColorScheme=SpaceNeonPlasmaMinimal` | Also updated the same key in `desktoptheme/colors` |
-| **P0** | ✅ Fixed: Rofi launcher flashed in taskbar and closed when `rofi` was missing | Added `StartupNotify=false` to `rofi/space-neon-launcher.desktop`, `rofi-wayland`/missing-binary notification guard in `rofi/space-neon-launcher`, and missing-`rofi` warning in `install.sh`/`deploy.sh` |
+| **P0** | ✅ Fixed: Rofi launcher flashed in taskbar and closed when `rofi` was missing | Added `StartupNotify=false` to `rofi/space-neon-launcher.desktop`, `rofi-wayland`/missing-binary notification guard in `rofi/space-neon-launcher`, and missing-`rofi` warning in `install.sh`/`deploy.sh`; installer now asks before installing the `rofi` package |
 | **P1** | ✅ Fixed: Konsole scheme now has the full 16-color ANSI palette with intense variants | See 4.9 |
-| **P1** | `install.sh` and `deploy.sh` drift (warnings, YAMIS guard, output) | Extract `lib/common.sh`; keep only remote bootstrap vs local in each entrypoint |
+| **P1** | ✅ Fixed: `install.sh` and `deploy.sh` drifted (warnings, YAMIS guard, output) | Extracted the shared flow and helpers into `lib/common.sh`; `install.sh` only bootstraps from GitHub and `deploy.sh` is a local wrapper, both calling `space_neon_install_main` with shared flag parsing |
+| **P1** | ✅ Fixed: no opt-in for Plasma 6 dynamic accent | Added `--accent-from-wallpaper` (off by default, writes `accentColorFromWallpaper=true`; default writes `false`) and documented it in README/INSTALL |
 | **P1** | ✅ Fixed: `--backup` snapshots managed files to `~/.local/share/space-neon-backup/<date>/`; `uninstall.sh` restores the newest backup or removes theme files | Backup helpers live in `lib/common.sh`; preview with `./uninstall.sh --dry-run` |
 | **P2** | `lookandfeeltool -a` silently disables Night Color (`[kwinrc][NightColor] Active=false`) | Remove it or make it an explicit choice |
 | **P2** | ✅ Fixed: README, INSTALL, scripts, Konsole, desktop theme, and SDDM now use "Space Neon Plasma Minimal" | Display names aligned with `SpaceNeonPlasmaMinimal` IDs |
@@ -446,8 +459,10 @@ changes shape between stages.
 
 These turn a personal rice into a maintainable project:
 
-1. **Shared library** — `lib/common.sh` now holds the managed-path and backup helpers; move
-   `copy_assets`, `apply_kde`, `install_font`, and `die` there next. Both entrypoints source it.
+1. **Shared library** — ✅ `lib/common.sh` now holds the managed-path/backup helpers, font
+   install/config, SDDM install, rofi prompt/install, KDE config writes, and the entire shared
+   `space_neon_install_main` flow plus flag parsing. `install.sh` and `deploy.sh` are thin
+   entrypoints that differ only in how they locate `SCRIPT_DIR`.
 2. **Flags** — `--dry-run`, `--backup`, `--uninstall`, `--no-font`, `--no-icons`,
    `--force-gtk` (✅ already implemented), `--accent=#RRGGBB`, `--font="Family"`, `--wallpaper=file`. Print what will change.
 3. **`scripts/validate.sh`** — `shellcheck`, `desktop-file-validate`, `xmllint` on SVGs,
@@ -487,7 +502,8 @@ These turn a personal rice into a maintainable project:
 | **Now** | ✅ Done: fix `SpaceNeonOrange` → real scheme ID; finish SDDM; add Konsole colors; fix Rofi launcher | — | High (correctness) |
 | **Now** | ✅ Done: deduplicate assets, add `LICENSE`, align docs | — | Medium |
 | **Next** | ✅ `scripts/set-accent.sh` + 5 accent variants; palette audit (`svg`/`svgz` included) | — | High (signature feature) |
-| **Next** | ✅ `uninstall.sh` + `--backup` (backup helpers in `lib/common.sh`); remaining shared-lib extraction open | — | High (trust) |
+| **Next** | ✅ `uninstall.sh` + `--backup` (backup helpers in `lib/common.sh`); shared-lib extraction complete | — | High (trust) |
+| **Next** | ✅ Deduplicated `install.sh`/`deploy.sh` into `lib/common.sh`; added rofi install prompt and optional `--accent-from-wallpaper` (off by default) | — | High (maintainability) |
 | **Next** | GTK/Kvantum/libadwaita extras + rofi powermenu | 4–6 h | Medium |
 | **Later** | `layout.js` default panel; Plymouth/GRUB themes; ✅ screenshot/preview set | 1–2 days | High (polish) |
 | **Later** | CI, KDE Store/AUR packaging, pinned font version | 1–2 days | Medium (growth) |
@@ -518,6 +534,12 @@ These turn a personal rice into a maintainable project:
 - [x] Remove the remaining Breeze-blue accent fallbacks from the desktop theme SVGs
   (`busywidget.svg`, `glowbar.svg`, meters, buttons, pager, tray icons) and teach
   `set-accent.sh` to rewrite `.svg`/`.svgz` assets
+- [x] Unify `install.sh` and `deploy.sh` into one shared implementation in `lib/common.sh`
+  (and point `set-accent.sh` at `lib/common.sh` for accent tokens)
+- [x] Add optional Plasma 6 accent-from-wallpaper support via `--accent-from-wallpaper`
+  (off by default so the orange identity stays the default)
+- [x] Ask before installing the `rofi` package when it is missing
+  (`--install-rofi` / `--no-rofi` for non-interactive runs)
 
 ---
 
@@ -528,8 +550,9 @@ These turn a personal rice into a maintainable project:
 3. **License** — ✅ Decided: GPL-3.0-or-later (see `LICENSE`).
 4. **SDDM** — ✅ Decided: keep and finish the real QML theme (see §4.10).
 5. **Repo size** — keep full-resolution wallpapers in-repo, move them to releases, or use LFS?
-6. **Dynamic color** — offer optional "accent from wallpaper" (Plasma 6 setting) or keep the fixed
-   orange identity? The theme currently disables it deliberately; that is a defensible stance.
+6. **Dynamic color** — ✅ Decided: keep the fixed orange identity by default, but offer Plasma 6's
+   "accent from wallpaper" as an opt-in via `./install.sh --accent-from-wallpaper` (or
+   `./deploy.sh --accent-from-wallpaper`). The default writes `accentColorFromWallpaper=false`.
 
 ---
 

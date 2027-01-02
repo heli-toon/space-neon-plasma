@@ -9,6 +9,7 @@ An ultra-minimal, high-contrast dark theme for KDE Plasma designed for performan
 - **Ultra-low resource overhead** — pure GTK and KDE color definitions, no heavy third-party engines.
 - **Deep space palette** — pitch black base, dark grays for UI elements, white for text legibility.
 - **Neon orange accents** — precise highlight colors for borders, buttons, and selections.
+- **Optional dynamic accent** — supports Plasma 6's "accent from wallpaper" setting via `--accent-from-wallpaper`; off by default so the fixed orange identity stays intact.
 - **Orange-only interaction states** — hover, selected items, task-manager buttons, radio controls, and scrollbars no longer fall back to blue.
 - **Complete theme previews** — real desktop, splash, and SDDM preview images ship with the theme; no placeholder preview art remains.
 - **Monochrome icons** — Yet Another Monochrome Icon Set (YAMIS) follows the Plasma foreground colour, keeping iconography grayscale.
@@ -59,7 +60,19 @@ chmod +x install.sh
 5. **JetBrainsMono Nerd Font Mono** is installed automatically into `~/.local/share/fonts` and wired into Plasma, GTK, and Fontconfig. When the SDDM theme is installed with `sudo`, the font is also copied system-wide to `/usr/local/share/fonts/` so the greeter can use it.
 6. The **Space Neon SDDM login screen** is installed to `/usr/share/sddm/themes/SpaceNeonPlasmaMinimal/` (the installer asks for `sudo` when available; otherwise it prints the manual copy command). Select **Space Neon Plasma Minimal** in **System Settings → Startup and Shutdown → Login Screen (SDDM)**. The boot greeter is SDDM; a lock screen after idle/suspend is Plasma's separate **Screen Locking** feature.
 7. The included 4K orange-nebula wallpaper is installed for optional manual selection; the installer never changes your current wallpaper.
-8. Install `rofi` through your distro package manager. The installer binds `space-neon-launcher` to `Meta+Space` automatically (via KDE global shortcuts); you can change the binding in **System Settings → Shortcuts**. On Plasma 6, log out and back in if the shortcut is not active yet.
+8. The installer checks for `rofi` and asks whether to install the `rofi` package if it is missing. It binds `space-neon-launcher` to `Meta+Space` automatically (via KDE global shortcuts); you can change the binding in **System Settings → Shortcuts**. On Plasma 6, log out and back in if the shortcut is not active yet.
+
+## Installer Options
+
+`install.sh` and `deploy.sh` share the same implementation in `lib/common.sh` and accept the same flags:
+
+| Option | Effect |
+|---|---|
+| `--backup` | Snapshot files the installer will touch into `~/.local/share/space-neon-backup/<date>/` first |
+| `--force-gtk` | Deploy GTK CSS even outside a KDE Plasma session |
+| `--accent-from-wallpaper` | Enable Plasma 6's accent-from-wallpaper setting (off by default; keeps the fixed orange accent) |
+| `--install-rofi` | Install the `rofi` package if missing without asking |
+| `--no-rofi` | Do not prompt to install `rofi`; only warn if it is missing |
 
 ## Backups & Uninstall
 
@@ -109,7 +122,7 @@ Built-ins: **Ember** `#FF6B00`, **Ice** `#00D4FF`, **Vapor** `#C77DFF`, **Matrix
 | Rofi launcher | `rofi/config.rasi`, `rofi/space-neon-launcher`, `rofi/space-neon-launcher.desktop` |
 | Screenshots | `preview.png`, `screenshots/` |
 | Accent switcher | `scripts/set-accent.sh` |
-| Uninstaller & backup helpers | `uninstall.sh`, `lib/common.sh` |
+| Shared installer core, backup helpers & uninstaller | `lib/common.sh`, `uninstall.sh` |
 
 ## Repository Structure
 
